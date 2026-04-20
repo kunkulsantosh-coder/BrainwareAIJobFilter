@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Brainware AI — Resume Filter</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  /* fonts - clean geometric sans-serif (Arial-style) */
+  --f-display:'Outfit',Arial,sans-serif;
+  --f-body:'Outfit',Arial,sans-serif;
+  --f-mono:'Roboto Mono','Courier New',monospace;
+
+  /* light multicolour palette */
+  --page:#F9FAFB;
+  --surface:#FFFFFF;
+  --surface2:#F3F4F8;
+  --surface3:#EAECF4;
+  --border:#DDE1EE;
+  --border2:#C8CDE0;
+
+  /* text */
+  --text:#18191F;
+  --text2:#3D4054;
+  --text3:#6B7092;
+  --text4:#9EA3BF;
+
+  /* brand colours – vivid multicolour */
+  --violet:#7C3AED;
+  --violet-l:#EDE9FE;
+  --violet-m:#C4B5FD;
+  --indigo:#4F46E5;
+  --indigo-l:#EEF2FF;
+  --indigo-m:#C7D2FE;
+  --sky:#0EA5E9;
+  --sky-l:#E0F2FE;
+  --sky-m:#7DD3FC;
+  --teal:#0D9488;
+  --teal-l:#CCFBF1;
+  --teal-m:#5EEAD4;
+  --emerald:#059669;
+  --emerald-l:#ECFDF5;
+  --emerald-m:#6EE7B7;
+  --amber:#D97706;
+  --amber-l:#FEF3C7;
+  --amber-m:#FDE68A;
+  --rose:#E11D48;
+  --rose-l:#FFF1F2;
+  --rose-m:#FECDD3;
+  --pink:#DB2777;
+  --pink-l:#FDF2F8;
+  --pink-m:#F9A8D4;
+  --orange:#EA580C;
+  --orange-l:#FFF7ED;
+  --orange-m:#FDBA74;
+
+  /* sidebar - light multicolour */
+  --sb:#F0F4FF;
+  --sb2:#E6EDFF;
+  --sb3:#D6E2FF;
+
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;--rfull:9999px;
+  --s1:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.1);
+  --s2:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+  --s3:0 10px 15px -3px rgba(0,0,0,.07),0 4px 6px -2px rgba(0,0,0,.04);
+  --s4:0 20px 25px -5px rgba(0,0,0,.08),0 10px 10px -5px rgba(0,0,0,.03);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--f-body);background:var(--page);color:var(--text);min-height:100vh;font-size:14px;line-height:1.55;overflow-x:hidden}
+
+/* ══ LAYOUT ══ */
+.layout{display:flex;min-height:100vh}
+
+/* ══ SIDEBAR ══ */
+.sidebar{width:236px;background:var(--sb);border-right:1px solid var(--indigo-m);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;box-shadow:2px 0 12px rgba(79,70,229,0.08)}
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid var(--indigo-m);background:linear-gradient(135deg,#EEF2FF,#E0F2FE)}
+.sb-brand-row{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.sb-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--violet),var(--sky));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;box-shadow:0 4px 12px rgba(124,58,237,0.3)}
+.sb-name{font-family:var(--f-display);font-size:1.05rem;font-weight:800;color:var(--indigo);letter-spacing:-0.2px;line-height:1.1}
+.sb-name em{font-style:normal;color:var(--violet);font-weight:700}
+.sb-tag{font-size:0.58rem;color:var(--text3);font-family:var(--f-mono);letter-spacing:0.1em;text-transform:uppercase;margin-top:1px}
+
+.sb-nav{padding:14px 10px;flex:1;overflow-y:auto}
+.sb-section{font-size:0.56rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--text4);font-family:var(--f-mono);padding:0 8px;margin-bottom:5px;margin-top:12px;font-weight:600}
+.sb-section:first-child{margin-top:0}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r8);cursor:pointer;color:var(--text2);font-size:0.78rem;font-weight:500;margin-bottom:2px;transition:all 0.15s;border:1px solid transparent;background:none;width:100%;text-align:left}
+.sb-item:hover{background:rgba(79,70,229,0.08);color:var(--indigo);border-color:rgba(79,70,229,0.15)}
+.sb-item.on{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(14,165,233,0.12));color:var(--violet);border:1px solid rgba(124,58,237,0.25);font-weight:600}
+.sb-icon{font-size:0.85rem;flex-shrink:0}
+.sb-badge{margin-left:auto;background:rgba(124,58,237,0.15);color:var(--violet);font-size:0.56rem;padding:1px 6px;border-radius:var(--rfull);font-family:var(--f-mono);font-weight:600;border:1px solid rgba(124,58,237,0.2)}
+.sb-badge.g{background:rgba(5,150,105,0.12);color:var(--emerald);border-color:rgba(5,150,105,0.25)}
+
+.sb-footer{padding:14px 12px;border-top:1px solid var(--indigo-m);background:var(--sb2)}
+.sb-provider{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:8px 10px;cursor:pointer;transition:all 0.15s;box-shadow:var(--s1)}
+.sb-provider:hover{background:var(--indigo-l);border-color:var(--indigo-m)}
+.sb-p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-p-name{font-size:0.74rem;color:var(--text);font-weight:700;flex:1;font-family:var(--f-display)}
+.sb-p-model{font-size:0.58rem;color:var(--text3);font-family:var(--f-mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:90px}
+.sb-p-ks{font-size:0.58rem;padding:1px 5px;border-radius:4px;font-family:var(--f-mono)}
+.ks-ok{background:var(--emerald-l);color:var(--emerald);border:1px solid var(--emerald-m)}
+.ks-no{background:var(--rose-l);color:var(--rose);border:1px solid var(--rose-m)}
+
+/* ══ CONTENT ══ */
+.content{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* TOP BAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 26px;height:56px;display:flex;align-items:center;gap:12px;flex-shrink:0;position:sticky;top:0;z-index:50;box-shadow:var(--s1)}
+.topbar-title{font-family:var(--f-display);font-size:1rem;font-weight:700;color:var(--text);flex:1}
+.topbar-sub{font-size:0.62rem;color:var(--text4);font-family:var(--f-mono);margin-top:1px}
+.tb-actions{display:flex;align-items:center;gap:7px}
+.tb-chip{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rfull);padding:4px 11px;font-size:0.67rem;color:var(--text3);font-weight:500;white-space:nowrap;transition:all 0.15s;cursor:default}
+.tb-chip.btn{cursor:pointer}
+.tb-chip.btn:hover{border-color:var(--border2);background:var(--surface);box-shadow:var(--s1)}
+.tb-chip-dot{width:6px;height:6px;border-radius:50%;background:#10B981;animation:pb 2s ease-in-out infinite;flex-shrink:0}
+@keyframes pb{0%,100%{opacity:1}50%{opacity:.5}}
+.aria-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--violet),var(--sky));border:none;color:#fff;padding:6px 14px;border-radius:var(--rfull);font-size:0.73rem;font-family:var(--f-body);font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 10px rgba(124,58,237,0.32);white-space:nowrap}
+.aria-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,58,237,0.4)}
+.aria-dot{width:6px;height:6px;border-radius:50%;background:#4ADE80;animation:pb 1.8s ease-in-out infinite;flex-shrink:0}
+
+/* DASH BODY */
+.dash-body{flex:1;padding:22px 26px 80px;overflow-y:auto;max-height:calc(100vh - 56px)}
+
+/* ══ HERO BANNER – COMPACT LIGHT ══ */
+.hero{border-radius:var(--r16);padding:0;margin-bottom:18px;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(99,102,241,0.1),0 0 0 1px rgba(99,102,241,0.08);min-height:0;display:flex}
+.hero-bg{position:absolute;inset:0}
+.hero-bg::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,#F8F6FF 0%,#F0F7FF 30%,#F0FFFC 60%,#FFFFF0 85%,#FFF5F8 100%)}
+.hero-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 100% at 5% 50%,rgba(124,58,237,.06) 0%,transparent 70%),radial-gradient(ellipse 40% 100% at 95% 30%,rgba(14,165,233,.07) 0%,transparent 70%),radial-gradient(ellipse 30% 80% at 50% 100%,rgba(5,150,105,.05) 0%,transparent 60%)}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(35px);opacity:.22;pointer-events:none}
+.hb1{width:120px;height:120px;top:-30px;left:28%;background:radial-gradient(circle,#C4B5FD,transparent)}
+.hb2{width:100px;height:100px;bottom:-20px;right:6%;background:radial-gradient(circle,#7DD3FC,transparent)}
+.hb3{width:70px;height:70px;top:10px;right:32%;background:radial-gradient(circle,#6EE7B7,transparent)}
+.hb4{width:80px;height:80px;bottom:5px;left:4%;background:radial-gradient(circle,#F9A8D4,transparent)}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(99,102,241,.1) 1px,transparent 1px);background-size:20px 20px;opacity:.5}
+
+.hero-content{position:relative;z-index:1;display:flex;align-items:center;width:100%;padding:16px 24px;gap:20px}
+.hero-left{flex:1;display:flex;align-items:center;gap:20px}
+.hero-logo-block{flex-shrink:0}
+.hero-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--violet),var(--sky));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 10px rgba(124,58,237,.25)}
+.hero-text{flex:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:5px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.15);border-radius:var(--rfull);padding:2px 9px;font-size:0.6rem;color:var(--violet);font-family:var(--f-mono);font-weight:500;margin-bottom:5px;letter-spacing:.04em}
+.hero-h{font-family:var(--f-display);font-size:1.1rem;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:4px}
+.hero-h span.v{color:var(--violet)}
+.hero-h span.s{color:var(--sky)}
+.hero-p{font-size:0.73rem;color:var(--text3);line-height:1.5;max-width:360px;margin-bottom:8px}
+.hero-pills{display:flex;gap:5px;flex-wrap:wrap}
+.hero-pill{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--rfull);font-size:0.6rem;font-weight:600;white-space:nowrap}
+.hp-v{background:#F3EEFF;color:#6D28D9;border:1px solid #DDD6FE}
+.hp-s{background:#EFF9FF;color:#0369A1;border:1px solid #BAE6FD}
+.hp-e{background:#EFFFFA;color:#047857;border:1px solid #A7F3D0}
+.hp-p{background:#FFF0F9;color:#BE185D;border:1px solid #FBCFE8}
+
+.hero-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hero-stat-card{background:rgba(255,255,255,.85);border:1px solid rgba(99,102,241,.12);border-radius:var(--r12);padding:8px 16px;text-align:center;min-width:76px;box-shadow:0 1px 4px rgba(99,102,241,.08)}
+.hsc-num{font-family:var(--f-display);font-size:1.3rem;font-weight:800;line-height:1}
+.hsc-lbl{font-size:0.56rem;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--f-mono);margin-top:2px}
+.hero-stat-row{display:flex;gap:8px}
+
+/* ══ SECTION HDR ══ */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:var(--f-display);font-size:0.9rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';display:block;width:3px;height:15px;border-radius:2px}
+.sec-v::before{background:linear-gradient(to bottom,var(--violet),var(--sky))}
+.sec-e::before{background:linear-gradient(to bottom,var(--emerald),var(--teal))}
+.sec-p::before{background:linear-gradient(to bottom,var(--pink),var(--orange))}
+
+/* ══ LAYOUT GRID ══ */
+.two-col{display:grid;grid-template-columns:370px 1fr;gap:20px;margin-bottom:20px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:18px;box-shadow:var(--s1);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--s2)}
+
+/* PROVIDER GRID */
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:11px}
+.pcard{border:1px solid var(--border);border-radius:var(--r8);padding:7px 8px;cursor:pointer;transition:all .15s;background:var(--surface2);display:flex;align-items:center;gap:5px}
+.pcard:hover{border-color:var(--border2);background:var(--surface);box-shadow:var(--s1)}
+.pcard.sel{background:var(--indigo-l);border-color:var(--indigo);box-shadow:0 0 0 2px rgba(79,70,229,.12)}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pname{font-size:0.67rem;font-weight:700;color:var(--text);line-height:1.2;font-family:var(--f-display)}
+.psub{font-size:0.55rem;color:var(--text4);font-family:var(--f-mono)}
+.pbadge{font-size:0.52rem;padding:1px 4px;border-radius:3px;font-family:var(--f-mono);margin-left:auto;flex-shrink:0}
+
+.frow{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.flbl{font-size:0.61rem;color:var(--text3);font-family:var(--f-mono);white-space:nowrap;min-width:42px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.frow select,.frow input[type=password]{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);color:var(--text);font-size:0.69rem;padding:6px 9px;outline:none;font-family:var(--f-mono);transition:all .15s}
+.frow select:focus,.frow input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.1);background:var(--surface)}
+.frow select option{background:#fff}
+.kstat{font-size:0.6rem;font-family:var(--f-mono);padding:2px 6px;border-radius:5px;flex-shrink:0}
+.khint{font-size:0.57rem;color:var(--text4);font-family:var(--f-mono);margin-top:2px;text-align:right}
+
+/* JD */
+.jd-ta{width:100%;height:115px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r12);color:var(--text);font-size:0.76rem;padding:10px 12px;resize:vertical;font-family:var(--f-body);line-height:1.6;outline:none;transition:all .15s}
+.jd-ta:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.08);background:var(--surface)}
+.jd-ta::placeholder{color:var(--text4)}
+
+/* ══ FILTER SCALE 0–100% ══ */
+.scale-card{background:linear-gradient(135deg,#F0F4FF,#F8F0FF);border:1px solid rgba(124,58,237,.18);border-radius:var(--r16);padding:16px 18px;margin-bottom:14px}
+.scale-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.scale-title{font-family:var(--f-display);font-size:0.82rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.scale-val-badge{background:linear-gradient(135deg,var(--violet),var(--sky));color:#fff;font-family:var(--f-mono);font-size:0.72rem;font-weight:500;padding:3px 10px;border-radius:var(--rfull);box-shadow:0 2px 8px rgba(124,58,237,.3)}
+.scale-track-wrap{position:relative;padding:8px 0 4px}
+/* colour gradient track */
+.scale-track-bg{height:10px;border-radius:var(--rfull);background:linear-gradient(to right,#FEE2E2 0%,#FED7AA 20%,#FEF3C7 40%,#D1FAE5 60%,#CFFAFE 75%,#C7D2FE 88%,#DDD6FE 100%);box-shadow:inset 0 1px 3px rgba(0,0,0,.08);position:relative}
+.scale-fill{position:absolute;top:0;left:0;height:100%;border-radius:var(--rfull);background:linear-gradient(to right,#EF4444,#F97316,#EAB308,#22C55E,#06B6D4,#6366F1,#8B5CF6);transition:width .25s;opacity:.75}
+.scale-input{-webkit-appearance:none;appearance:none;width:100%;height:10px;background:transparent;outline:none;cursor:pointer;position:absolute;top:0;left:0;margin:0}
+.scale-input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 2px 8px rgba(124,58,237,.4);cursor:pointer;transition:all .15s;margin-top:-6px}
+.scale-input::-webkit-slider-thumb:hover{transform:scale(1.15);box-shadow:0 4px 12px rgba(124,58,237,.5)}
+.scale-input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 2px 8px rgba(124,58,237,.4);cursor:pointer}
+/* tick marks */
+.scale-ticks{display:flex;justify-content:space-between;margin-top:4px}
+.scale-tick{font-size:0.58rem;color:var(--text4);font-family:var(--f-mono);text-align:center}
+.scale-tick.highlight{color:var(--violet);font-weight:600}
+/* tier indicators */
+.scale-tiers{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.scale-tier{flex:1;min-width:60px;border-radius:var(--r8);padding:5px 6px;text-align:center;font-size:0.6rem;font-family:var(--f-mono);font-weight:600;border:1px solid transparent;transition:all .2s}
+.st-weak{background:#FEF2F2;color:#991B1B;border-color:#FECACA}
+.st-fair{background:#FFF7ED;color:#92400E;border-color:#FED7AA}
+.st-good{background:#FEFCE8;color:#78350F;border-color:#FDE68A}
+.st-strong{background:#F0FDF4;color:#065F46;border-color:#6EE7B7}
+.st-exact{background:#EEF2FF;color:#3730A3;border-color:#C7D2FE}
+.st-active{transform:scale(1.05);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.scale-current-label{text-align:center;margin-top:8px;font-size:0.7rem;color:var(--violet);font-weight:700;font-family:var(--f-body)}
+
+/* UPLOAD */
+.utabs{display:flex;gap:3px;margin-bottom:9px;background:var(--surface2);border-radius:var(--r8);padding:3px}
+.utab{flex:1;padding:5px 7px;border-radius:6px;font-size:0.64rem;cursor:pointer;font-family:var(--f-mono);border:none;background:transparent;color:var(--text4);transition:all .15s;text-align:center;font-weight:500}
+.utab.on{background:var(--surface);color:var(--indigo);box-shadow:var(--s1);font-weight:600}
+.dzone{border:1.5px dashed var(--border2);border-radius:var(--r12);padding:16px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface2);margin-bottom:9px}
+.dzone:hover,.dzon-over{border-color:var(--indigo);background:var(--indigo-l)}
+.fzone{border:1.5px dashed rgba(5,150,105,.4);border-radius:var(--r12);padding:16px;text-align:center;cursor:pointer;transition:all .15s;background:var(--emerald-l);margin-bottom:9px}
+.fzone:hover,.fzon-over{border-color:var(--emerald);background:#D1FAE5}
+.dzi{font-size:1.3rem;margin-bottom:3px}
+.dzt{font-size:0.73rem;font-weight:600;margin-bottom:1px;font-family:var(--f-display)}
+.dzs{font-size:0.61rem;color:var(--text3);font-family:var(--f-mono)}
+.ftree{background:var(--emerald-l);border:1px solid var(--emerald-m);border-radius:var(--r8);padding:7px 9px;margin-bottom:8px;max-height:85px;overflow-y:auto}
+.ftree-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.ftree-title{font-size:0.59rem;color:var(--emerald);font-family:var(--f-mono);font-weight:600}
+.ftree-clr{background:none;border:none;color:var(--text4);cursor:pointer;font-size:.59rem;font-family:var(--f-mono)}
+.ftree-clr:hover{color:var(--rose)}
+.ftree-node{display:flex;align-items:center;gap:4px;padding:1px 0;font-size:0.62rem;color:var(--text2)}
+.fcb{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fct{font-size:0.61rem;color:var(--text3);font-family:var(--f-mono)}
+.clrb{background:none;border:1px solid var(--rose-m);color:var(--rose);cursor:pointer;font-size:.6rem;font-family:var(--f-mono);padding:2px 7px;border-radius:4px;transition:all .15s}
+.clrb:hover{background:var(--rose-l)}
+.flist{max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.fi{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);transition:all .15s}
+.fi.processing{border-color:#93C5FD;background:#EFF6FF}
+.fi.exact{border-color:var(--violet-m);background:var(--violet-l)}
+.fi.strong{border-color:var(--sky-m);background:var(--sky-l)}
+.fi.good{border-color:var(--teal-m);background:var(--teal-l)}
+.fi.fair{border-color:var(--amber-m);background:var(--amber-l)}
+.fi.weak{border-color:var(--rose-m);background:var(--rose-l)}
+.fi.below{opacity:.4;background:var(--surface3)}
+.fi-name{font-size:0.67rem;font-weight:500;color:var(--text);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fi-path{font-size:0.55rem;color:var(--text4);font-family:var(--f-mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:65px}
+.fi-rm{background:none;border:none;color:var(--text4);cursor:pointer;font-size:.66rem;padding:1px 3px;border-radius:3px;transition:color .15s}
+.fi-rm:hover{color:var(--rose)}
+.spill{font-size:0.55rem;font-family:var(--f-mono);padding:1px 5px;border-radius:6px;font-weight:600;flex-shrink:0}
+.sp-ex{background:var(--violet-l);color:var(--violet);border:1px solid var(--violet-m)}
+.sp-st{background:var(--sky-l);color:var(--sky);border:1px solid var(--sky-m)}
+.sp-go{background:var(--teal-l);color:var(--teal);border:1px solid var(--teal-m)}
+.sp-fa{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.sp-wk{background:var(--rose-l);color:var(--rose);border:1px solid var(--rose-m)}
+.sp-bl{background:var(--surface3);color:var(--text4);border:1px solid var(--border)}
+
+/* PROGRESS + RUN BTN */
+.prog-wrap{background:var(--surface3);border-radius:var(--rfull);height:5px;margin-top:9px;overflow:hidden}
+.prog-bar{height:100%;border-radius:var(--rfull);transition:width .3s;background:linear-gradient(90deg,var(--violet),var(--sky),var(--emerald))}
+.run-btn{width:100%;margin-top:11px;padding:13px;border:none;border-radius:var(--r12);color:#fff;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--f-body);letter-spacing:0.02em;background:linear-gradient(135deg,var(--violet),var(--sky));box-shadow:0 4px 14px rgba(124,58,237,.28);position:relative;overflow:hidden}
+.run-btn::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:shim 2.5s linear infinite}
+@keyframes shim{to{left:200%}}
+.run-btn:disabled{opacity:.4;cursor:not-allowed}
+.run-btn:disabled::after{display:none}
+.run-btn:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,.38)}
+.run-btn:not(:disabled):active{transform:scale(.99)}
+
+/* ══ STATS ══ */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:14px 16px;box-shadow:var(--s1);transition:all .15s;position:relative;overflow:hidden}
+.scard:hover{box-shadow:var(--s2);transform:translateY(-2px)}
+.scard-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r16) var(--r16) 0 0}
+.scard-ico{font-size:1.3rem;margin-bottom:5px}
+.snum{font-family:var(--f-display);font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:2px}
+.slbl{font-size:0.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;font-weight:600;font-family:var(--f-mono)}
+.ssub{font-size:0.63rem;color:var(--text4);margin-top:3px}
+
+/* CHARTS */
+.charts3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.ccrd{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);padding:14px 16px;box-shadow:var(--s1);transition:box-shadow .15s}
+.ccrd:hover{box-shadow:var(--s2)}
+.ctitle{font-family:var(--f-display);font-size:0.71rem;font-weight:600;color:var(--text);margin-bottom:11px;display:flex;align-items:center;justify-content:space-between}
+.cwrap{position:relative;height:125px;display:flex;align-items:center;justify-content:center}
+.dcenter{position:absolute;text-align:center;pointer-events:none}
+.dc-num{font-family:var(--f-display);font-size:1.35rem;font-weight:700;color:var(--text);line-height:1}
+.dc-lbl{font-size:0.54rem;color:var(--text4);font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
+.clegend{display:flex;gap:8px;margin-top:7px;justify-content:center;flex-wrap:wrap}
+.clitem{display:flex;align-items:center;gap:4px;font-size:0.59rem;color:var(--text3);font-family:var(--f-mono)}
+.cldot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* FILTER TABS */
+.filter-row{display:flex;align-items:center;gap:5px;margin-bottom:11px;flex-wrap:wrap}
+.ftab{padding:4px 12px;border-radius:var(--rfull);font-size:0.65rem;cursor:pointer;font-family:var(--f-mono);border:1px solid var(--border);background:var(--surface);color:var(--text3);transition:all .15s;font-weight:500}
+.ftab:hover{background:var(--surface2);border-color:var(--border2)}
+.ftab.fa{background:var(--text);border-color:var(--text);color:#fff}
+.ftab.fe{background:var(--violet);border-color:var(--violet);color:#fff}
+.ftab.fs{background:var(--sky);border-color:var(--sky);color:#fff}
+.ftab.fg{background:var(--teal);border-color:var(--teal);color:#fff}
+.ftab.ff{background:var(--amber);border-color:var(--amber);color:#fff}
+.sout-tag{margin-left:auto;font-size:0.6rem;color:var(--text4);font-family:var(--f-mono);background:var(--surface3);border:1px solid var(--border);padding:2px 9px;border-radius:var(--rfull)}
+
+/* RANK CARDS */
+.rl{display:flex;flex-direction:column;gap:6px}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden;transition:all .15s;box-shadow:var(--s1)}
+.rcard:hover{box-shadow:var(--s2);transform:translateY(-1px)}
+.rcard-main{display:flex;align-items:center;padding:11px 14px;gap:9px}
+.rcard-rank{width:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.r-medal{font-size:1.25rem}
+.r-num{font-family:var(--f-mono);font-size:0.8rem;font-weight:500;color:var(--text4)}
+.rcard-info{flex:1;min-width:0}
+.rcard-name{font-family:var(--f-display);font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:1px}
+.rcard-role{font-size:0.61rem;color:var(--text3);font-family:var(--f-mono);display:flex;align-items:center;gap:5px}
+.rcard-score{min-width:145px;padding:0 6px}
+.rbar-row{display:flex;align-items:center;gap:6px}
+.rbar-bg{flex:1;background:var(--surface3);border-radius:var(--rfull);height:6px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:var(--rfull);transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.rpct{font-family:var(--f-display);font-size:0.84rem;font-weight:700;min-width:34px;text-align:right}
+.rcard-badges{display:flex;flex-direction:column;gap:3px;align-items:flex-end;min-width:105px}
+.tpill{font-size:0.57rem;padding:2px 7px;border-radius:var(--rfull);font-family:var(--f-mono);font-weight:600;white-space:nowrap}
+.tp-ex{background:var(--violet-l);color:var(--violet);border:1px solid var(--violet-m)}
+.tp-st{background:var(--sky-l);color:var(--sky);border:1px solid var(--sky-m)}
+.tp-go{background:var(--teal-l);color:var(--teal);border:1px solid var(--teal-m)}
+.tp-fa{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.tp-wk{background:var(--rose-l);color:var(--rose);border:1px solid var(--rose-m)}
+.rpill{font-size:0.56rem;padding:2px 6px;border-radius:5px;font-family:var(--f-mono)}
+.rtoggle{padding:0 12px;cursor:pointer}
+.rtbtn{background:var(--surface2);border:1px solid var(--border);color:var(--text3);cursor:pointer;font-size:0.61rem;padding:4px 9px;border-radius:var(--r8);transition:all .15s;font-family:var(--f-mono);white-space:nowrap}
+.rtbtn:hover{background:var(--violet-l);border-color:var(--violet);color:var(--violet)}
+
+/* EXPANDED */
+.rdetail{padding:0 14px 12px;border-top:1px solid var(--border);animation:sd .15s ease;background:var(--surface2)}
+@keyframes sd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.rds{font-size:0.72rem;color:var(--text2);line-height:1.6;font-style:italic;padding:9px 0 7px;border-bottom:1px solid var(--border)}
+.rdcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:8px 0 7px;border-bottom:1px solid var(--border)}
+.rdct{font-size:0.57rem;text-transform:uppercase;letter-spacing:.1em;font-family:var(--f-mono);margin-bottom:4px;font-weight:700}
+.rdct-g{color:var(--emerald)}.rdct-r{color:var(--rose)}.rdct-v{color:var(--violet)}
+.tags{display:flex;flex-wrap:wrap;gap:3px}
+.tag{font-size:0.59rem;padding:2px 6px;border-radius:5px;font-family:var(--f-mono)}
+.tm{background:var(--emerald-l);color:#065F46;border:1px solid var(--emerald-m)}
+.tg{background:var(--rose-l);color:#9F1239;border:1px solid var(--rose-m)}
+.tv{background:var(--violet-l);color:#4C1D95;border:1px solid var(--violet-m)}
+.iqb{background:var(--amber-l);border:1px solid var(--amber-m);border-radius:var(--r8);padding:7px 10px;margin-top:7px}
+.iqt{font-size:0.57rem;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);font-family:var(--f-mono);font-weight:700;margin-bottom:3px}
+.iqq{font-size:0.69rem;color:#78350F;margin-bottom:2px;line-height:1.5}
+
+/* EMPTY */
+.no-match{background:var(--rose-l);border:1px solid var(--rose-m);border-radius:var(--r16);padding:22px;text-align:center;box-shadow:var(--s1)}
+.empty-crd{background:var(--surface);border:1.5px dashed var(--border2);border-radius:var(--r16);padding:36px 22px;text-align:center}
+.em-ico{font-size:2.2rem;margin-bottom:8px;opacity:.35}
+.em-t{font-family:var(--f-display);font-size:1rem;font-weight:700;color:var(--text3);margin-bottom:5px}
+.em-s{font-size:0.7rem;color:var(--text4);line-height:1.7}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(124,58,237,.2);border-top-color:var(--violet);border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle;margin-right:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.errb{background:var(--rose-l);border:1px solid var(--rose-m);border-radius:var(--r8);padding:7px 11px;margin-top:7px;font-size:0.62rem;color:var(--rose);font-family:var(--f-mono)}
+
+/* EXPORT */
+.erow{display:flex;gap:5px}
+.ebtn{font-size:0.64rem;padding:5px 11px;border-radius:var(--r8);cursor:pointer;font-family:var(--f-mono);transition:all .15s;white-space:nowrap;font-weight:600}
+.ebtn-csv{background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+.ebtn-csv:hover{border-color:var(--border2);background:var(--surface);box-shadow:var(--s1)}
+.ebtn-pdf{background:linear-gradient(135deg,var(--violet),var(--sky));border:none;color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.28)}
+.ebtn-pdf:hover{filter:brightness(1.08);box-shadow:0 4px 12px rgba(124,58,237,.38)}
+.ebtn-pdf:disabled{opacity:.4;cursor:not-allowed}
+
+/* ══ CHATBOT ══ */
+.bot-wrap{position:fixed;bottom:22px;right:22px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.bot-fab{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--sky));border:2px solid rgba(196,181,253,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(124,58,237,.35);transition:all .22s;flex-shrink:0;position:relative}
+.bot-fab:hover{transform:scale(1.09);box-shadow:0 6px 24px rgba(124,58,237,.5);border-color:rgba(196,181,253,.7)}
+.bot-fab.open{background:linear-gradient(135deg,var(--indigo),var(--violet));border-color:rgba(196,181,253,.5);box-shadow:0 4px 20px rgba(79,70,229,.45)}
+.bf-face{width:34px;height:34px;position:relative}
+.bf-hd{width:34px;height:25px;background:linear-gradient(145deg,var(--violet),var(--sky));border-radius:8px 8px 5px 5px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 1px 1px rgba(255,255,255,.2)}
+.bf-eye{width:6px;height:6px;background:#E0E7FF;border-radius:50%;animation:bk 4s ease-in-out infinite;box-shadow:0 0 5px rgba(165,180,252,.8)}
+.bf-eye:nth-child(2){animation-delay:.12s}
+@keyframes bk{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+.bf-bd{width:21px;height:7px;background:linear-gradient(135deg,#312E81,#4338CA);border-radius:0 0 4px 4px;position:absolute;bottom:0;left:6.5px}
+.bf-ant{width:2px;height:7px;background:linear-gradient(to top,#818CF8,#C7D2FE);position:absolute;top:-7px;left:50%;transform:translateX(-50%);border-radius:1px}
+.bf-ant::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#A5B4FC;animation:ag 2s ease-in-out infinite;box-shadow:0 0 8px #A5B4FC}
+@keyframes ag{0%,100%{box-shadow:0 0 4px #A5B4FC;background:#A5B4FC;transform:translateX(-50%) scale(1)}50%{box-shadow:0 0 12px #6366F1;background:#6366F1;transform:translateX(-50%) scale(1.2)}}
+.fab-notif{position:absolute;top:-2px;right:-2px;width:15px;height:15px;background:linear-gradient(135deg,#EF4444,#DC2626);border-radius:50%;border:2px solid var(--surface);font-size:.52rem;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--f-mono);box-shadow:0 2px 4px rgba(239,68,68,.4)}
+
+/* CHAT WINDOW */
+.chat-win{width:355px;background:var(--surface);border-radius:20px;box-shadow:var(--s4);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;animation:cup .2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cup{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.chat-hdr{background:linear-gradient(135deg,#4F46E5,#0EA5E9);padding:13px 15px;display:flex;align-items:center;gap:9px;flex-shrink:0;position:relative;overflow:hidden}
+.chat-hdr::before{content:'';position:absolute;top:-25px;right:-15px;width:90px;height:90px;border-radius:50%;border:1px solid rgba(165,180,252,.1)}
+.crm{width:36px;height:36px;flex-shrink:0;position:relative;z-index:1}
+.crm-hd{width:36px;height:26px;background:linear-gradient(145deg,var(--violet),var(--sky));border-radius:9px 9px 6px 6px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 1px 1px rgba(255,255,255,.2)}
+.crm-eye{width:5px;height:5px;background:#E0E7FF;border-radius:50%;animation:bk 4s ease-in-out infinite;box-shadow:0 0 3px rgba(165,180,252,.7)}
+.crm-bd{width:22px;height:7px;background:#3730A3;border-radius:0 0 4px 4px;position:absolute;bottom:0;left:7px}
+.crm-ant{width:2px;height:6px;background:#818CF8;position:absolute;top:-6px;left:50%;transform:translateX(-50%)}
+.crm-ant::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#A5B4FC;animation:ag 2s ease-in-out infinite}
+.chi{flex:1;position:relative;z-index:1}
+.chi-name{font-family:var(--f-display);font-size:.86rem;font-weight:700;color:#fff}
+.chi-name span{color:var(--violet-m)}
+.chi-status{font-size:.59rem;color:#94A3B8;font-family:var(--f-mono);display:flex;align-items:center;gap:4px;margin-top:1px}
+.st-dot{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pb 1.8s ease-in-out infinite;flex-shrink:0}
+.ch-close{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#94A3B8;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.78rem;transition:all .15s;display:flex;align-items:center;justify-content:center;z-index:1;position:relative;flex-shrink:0}
+.ch-close:hover{background:rgba(255,255,255,.15);color:#fff}
+
+.chat-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;max-height:290px;min-height:210px;background:linear-gradient(to bottom,#F8FAFF,#FFFFFF)}
+.msg{display:flex;gap:7px;animation:mi .17s ease}
+@keyframes mi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg-bot{align-items:flex-start}
+.msg-user{flex-direction:row-reverse;align-items:flex-end}
+.bot-av{width:25px;height:25px;background:linear-gradient(135deg,var(--violet),var(--sky));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;box-shadow:0 2px 6px rgba(124,58,237,.3)}
+.user-av{width:25px;height:25px;background:linear-gradient(135deg,var(--teal),var(--sky));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#fff;flex-shrink:0}
+.msg-bbl{max-width:235px;padding:7px 10px;border-radius:11px;font-size:.71rem;line-height:1.55}
+.msg-bot .msg-bbl{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:3px 11px 11px 11px;box-shadow:var(--s1)}
+.msg-user .msg-bbl{background:linear-gradient(135deg,var(--violet),var(--sky));color:#fff;border-radius:11px 3px 11px 11px}
+.msg-time{font-size:.53rem;color:var(--text4);font-family:var(--f-mono);margin-top:2px;padding:0 2px}
+.msg-user .msg-time{text-align:right}
+.tbb{background:var(--surface);border:1px solid var(--border);border-radius:3px 11px 11px 11px;padding:9px 13px;display:flex;gap:4px;align-items:center;box-shadow:var(--s1)}
+.td{width:5px;height:5px;border-radius:50%;background:#CBD5E1;animation:ty 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes ty{0%,60%,100%{transform:translateY(0);background:#CBD5E1}30%{transform:translateY(-4px);background:var(--violet)}}
+
+.qchips{padding:7px 11px;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.chip{background:var(--violet-l);border:1px solid var(--violet-m);color:var(--violet);font-size:.59rem;padding:3px 8px;border-radius:var(--rfull);cursor:pointer;font-family:var(--f-mono);transition:all .15s;white-space:nowrap}
+.chip:hover{background:var(--violet);color:#fff;border-color:var(--violet)}
+
+.cinput-row{padding:9px 11px;display:flex;gap:7px;align-items:center;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.cinput{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rfull);color:var(--text);font-size:.71rem;padding:6px 13px;outline:none;font-family:var(--f-body);transition:all .15s}
+.cinput:focus{border-color:var(--violet);box-shadow:0 0 0 2px rgba(124,58,237,.1);background:var(--surface)}
+.cinput::placeholder{color:var(--text4)}
+.csend{width:30px;height:30px;background:linear-gradient(135deg,var(--violet),var(--sky));border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.7rem;transition:all .15s;flex-shrink:0;box-shadow:0 2px 6px rgba(124,58,237,.3)}
+.csend:hover{transform:scale(1.1)}
+.csend:disabled{opacity:.4;cursor:not-allowed}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--text4)}
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}.charts3{grid-template-columns:1fr 1fr}.stats4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.layout{flex-direction:column}.sidebar{width:100%;height:auto}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useCallback,useEffect}=React;
+
+/* ── SCORE TIERS ── */
+function getTier(s,min){
+  if(s<min)return 'below';
+  if(s>=90)return 'exact';
+  if(s>=80)return 'strong';
+  if(s>=65)return 'good';
+  if(s>=50)return 'fair';
+  return 'weak';
+}
+function tierLabel(t){return{exact:'★ Exact 90%+',strong:'✓ Strong 80–89%',good:'◆ Good 65–79%',fair:'▲ Fair 50–64%',weak:'▽ Weak <50%',below:'✗ Below Filter'}[t]||''}
+function tierPillClass(t){return{exact:'tp-ex',strong:'tp-st',good:'tp-go',fair:'tp-fa',weak:'tp-wk',below:''}[t]||''}
+function scoreColor(s){return s>=90?'#7C3AED':s>=80?'#0EA5E9':s>=65?'#0D9488':s>=50?'#D97706':'#E11D48'}
+function recColor(r){return{'Strongly Recommend':'#059669','Recommend':'#4F46E5','Consider':'#D97706','Pass':'#E11D48'}[r]||'#94A3B8'}
+function medal(i){return i===0?'🥇':i===1?'🥈':i===2?'🥉':null}
+function ts(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+
+/* tier name for a score value */
+function tierName(s){return s>=90?'Exact Match':s>=80?'Strong Match':s>=65?'Good Match':s>=50?'Fair Match':'Weak Match'}
+function tierEmoji(s){return s>=90?'🌟':s>=80?'✅':s>=65?'💚':s>=50?'🟡':'🔴'}
+
+/* ── PROVIDERS ── */
+const FREE_BADGE='🆓 FREE';
+const PROVIDERS={
+  groq:{name:'Groq',sub:'Free · Llama/Mixtral',dot:'#F97316',badge:'🆓 FREE',isFree:true,bs:{bg:'#FFF7ED',color:'#7C2D12',border:'1px solid #FED7AA'},sel:'#F97316',btn:'#EA580C',
+    models:['llama-3.3-70b-versatile','llama-3.1-70b-versatile','llama-3.1-8b-instant','gemma2-9b-it','mixtral-8x7b-32768'],
+    kp:'gsk_...  (FREE — no credit card needed)',
+    hint:'console.groq.com → Sign up free → API Keys → Create',
+    howToGet:'1. Go to console.groq.com\n2. Sign up free (no credit card)\n3. Click "API Keys" in sidebar\n4. Click "Create API Key"\n5. Copy and paste here',
+    freeLimit:'Free: 14,400 req/day · 6,000 tokens/min',
+    call:async(k,m,p)=>{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:900,messages:[{role:'user',content:p}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||'{}'},
+    chat:async(k,m,msgs)=>{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:600,messages:msgs.map(x=>({role:x.role,content:x.content}))})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||''}},
+  gemini:{name:'Gemini',sub:'Google · Free tier',dot:'#2563EB',badge:'🆓 FREE',isFree:true,bs:{bg:'#EFF6FF',color:'#1E3A8A',border:'1px solid #BFDBFE'},sel:'#2563EB',btn:'#2563EB',
+    models:['gemini-2.0-flash','gemini-2.0-flash-lite','gemini-1.5-flash','gemini-1.5-pro'],
+    kp:'AIzaSy...  (FREE — Google account only)',
+    hint:'aistudio.google.com → Get API key → Create',
+    howToGet:'1. Go to aistudio.google.com\n2. Sign in with Google account\n3. Click "Get API key"\n4. Click "Create API key"\n5. Copy and paste here',
+    freeLimit:'Free: 15 req/min · 1,500 req/day (Flash)',
+    call:async(k,m,p)=>{const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{maxOutputTokens:900}})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.candidates?.[0]?.content?.parts?.[0]?.text||'{}'},
+    chat:async(k,m,msgs)=>{const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{maxOutputTokens:600}})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.candidates?.[0]?.content?.parts?.[0]?.text||''}},
+  mistral:{name:'Mistral',sub:'Free open models',dot:'#D97706',badge:'🆓 FREE',isFree:true,bs:{bg:'#FFFBEB',color:'#78350F',border:'1px solid #FDE68A'},sel:'#D97706',btn:'#D97706',
+    models:['mistral-small-latest','open-mistral-nemo','open-mixtral-8x7b','mistral-large-latest','mistral-medium-latest'],
+    kp:'your-key...  (FREE tier available)',
+    hint:'console.mistral.ai → Sign up → API Keys → Create new key',
+    howToGet:'1. Go to console.mistral.ai\n2. Create account (free tier available)\n3. Go to "API Keys" section\n4. Click "Create new key"\n5. Copy and paste here',
+    freeLimit:'Free: Experimentation tier included',
+    call:async(k,m,p)=>{const r=await fetch('https://api.mistral.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:900,messages:[{role:'user',content:p}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||'{}'},
+    chat:async(k,m,msgs)=>{const r=await fetch('https://api.mistral.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:600,messages:msgs.map(x=>({role:x.role,content:x.content}))})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||''}},
+  deepseek:{name:'DeepSeek',sub:'Very cheap · R1 free',dot:'#0891B2',badge:'💲 LOW COST',isFree:false,bs:{bg:'#ECFEFF',color:'#164E63',border:'1px solid #A5F3FC'},sel:'#0891B2',btn:'#0891B2',
+    models:['deepseek-chat','deepseek-reasoner'],
+    kp:'sk-...  ($0.014 per 1M tokens)',
+    hint:'platform.deepseek.com → Sign up → API Keys',
+    howToGet:'1. Go to platform.deepseek.com\n2. Create account\n3. Add a small credit ($1 = ~70,000 resumes)\n4. Go to API Keys → Create\n5. Copy and paste here',
+    freeLimit:'~$0.014 per 1M tokens — extremely cheap',
+    call:async(k,m,p)=>{const r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:900,messages:[{role:'user',content:p}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||'{}'},
+    chat:async(k,m,msgs)=>{const r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:600,messages:msgs.map(x=>({role:x.role,content:x.content}))})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||''}},
+  claude:{name:'Claude',sub:'Anthropic · Paid',dot:'#7C3AED',badge:'💳 PAID',isFree:false,bs:{bg:'#F5F3FF',color:'#4C1D95',border:'1px solid #DDD6FE'},sel:'#7C3AED',btn:'#7C3AED',
+    models:['claude-haiku-4-5-20251001','claude-sonnet-4-20250514','claude-opus-4-20250514'],
+    kp:'sk-ant-api03-...  (Pay per use)',
+    hint:'console.anthropic.com → Sign up → API Keys',
+    howToGet:'1. Go to console.anthropic.com\n2. Create account & add credits\n3. Click "API Keys" → "Create Key"\n4. Copy and paste here',
+    freeLimit:'No free tier — $5 min top-up (Haiku is very cheap)',
+    call:async(k,m,p)=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:900,messages:[{role:'user',content:p}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.content?.map(i=>i.text||'').join('')||'{}'},
+    chat:async(k,m,msgs)=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:600,messages:msgs})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.content?.map(i=>i.text||'').join('')||''}},
+  openai:{name:'OpenAI',sub:'GPT-4o · Paid',dot:'#059669',badge:'💳 PAID',isFree:false,bs:{bg:'#ECFDF5',color:'#065F46',border:'1px solid #A7F3D0'},sel:'#059669',btn:'#059669',
+    models:['gpt-4o-mini','gpt-4o','gpt-4-turbo','o1-mini'],
+    kp:'sk-proj-...  (Pay per use)',
+    hint:'platform.openai.com → Sign up → API keys → Create',
+    howToGet:'1. Go to platform.openai.com\n2. Create account & add $5 credits\n3. Click "API keys" in left sidebar\n4. Click "Create new secret key"\n5. Copy and paste here',
+    freeLimit:'No free tier — gpt-4o-mini is very affordable',
+    call:async(k,m,p)=>{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:900,messages:[{role:'user',content:p}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||'{}'},
+    chat:async(k,m,msgs)=>{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${k}`},body:JSON.stringify({model:m,max_tokens:600,messages:msgs.map(x=>({role:x.role,content:x.content}))})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||''}}
+};
+
+async function extractText(file){
+  if(file.name.endsWith('.docx')){return new Promise(res=>{const r=new FileReader();r.onload=async e=>{try{const o=await mammoth.extractRawText({arrayBuffer:e.target.result});res(o.value);}catch{res(`[DOCX:${file.name}]`);}};r.onerror=()=>res(`[File:${file.name}]`);r.readAsArrayBuffer(file);});}
+  if(file.type==='text/plain'){return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsText(file);});}
+  return `[PDF:${file.name}]`;
+}
+
+function buildPrompt(text,name,jd){
+  return `You are a senior recruiter for Brainware AI. Evaluate this resume against the job description. Be accurate and STRICT — score honestly.
+SCORING RULES:
+- 90-100: Candidate meets virtually ALL requirements
+- 80-89:  Candidate meets 80%+ of requirements, minor gaps
+- 65-79:  Candidate meets 65-79%, moderate gaps
+- 50-64:  Candidate meets roughly half the requirements
+- 0-49:   Significant mismatch with requirements
+
+JOB DESCRIPTION:
+${jd}
+
+RESUME (${name}):
+${text.substring(0,4000)}
+
+Return ONLY valid JSON, no markdown, no extra text:
+{"score":<integer 0-100>,"candidate_name":"<full name or filename>","title":"<current or recent role>","years_experience":"<e.g. 5 years>","education":"<degree and field>","matched_skills":["up to 7 specific matching skills"],"gaps":["up to 5 missing requirements"],"strengths":["up to 3 key strengths"],"summary":"<2-3 honest sentences about fit>","recommendation":"<Strongly Recommend|Recommend|Consider|Pass>","interview_questions":["2 targeted questions"]}`;
+}
+
+/* ── LOCAL KEYWORD SCORER (used when no API key is set) ── */
+function localScore(text,name,jd){
+  const txt=(text+' '+name).toLowerCase();
+  const jdLower=jd.toLowerCase();
+
+  // extract keywords from JD (words 4+ chars, not stopwords)
+  const stops=new Set(['with','that','this','from','have','will','your','must','able','also','been','they','their','would','should','about','which','when','what','where','into','more','than','some','such','each','both','other','these','those']);
+  const jdWords=[...new Set(jdLower.match(/\b[a-z]{4,}\b/g)||[])].filter(w=>!stops.has(w));
+
+  // score by keyword overlap
+  let matched=0;
+  const matchedKws=[];
+  const missedKws=[];
+  jdWords.forEach(w=>{
+    if(txt.includes(w)){matched++;matchedKws.push(w);}
+    else{missedKws.push(w);}
+  });
+
+  const ratio=jdWords.length>0?matched/jdWords.length:0.5;
+  // map ratio to 35–95 range to avoid all-zeros or all-100s
+  const raw=Math.round(35+ratio*60);
+  const score=Math.min(95,Math.max(10,raw));
+
+  // pick top matched skills (longer words = more meaningful)
+  const skills=matchedKws.sort((a,b)=>b.length-a.length).slice(0,6).map(w=>w.charAt(0).toUpperCase()+w.slice(1));
+  const gaps=missedKws.sort((a,b)=>b.length-a.length).slice(0,5).map(w=>w.charAt(0).toUpperCase()+w.slice(1));
+
+  // extract a candidate name guess from filename
+  const candidateName=name.replace(/\.(pdf|docx|txt)$/i,'').replace(/[_-]/g,' ').replace(/resume|cv/gi,'').trim()||name;
+
+  const rec=score>=85?'Strongly Recommend':score>=75?'Recommend':score>=60?'Consider':'Pass';
+  return{
+    score,
+    candidate_name:candidateName,
+    title:'(Detected from resume)',
+    years_experience:'',
+    education:'',
+    matched_skills:skills.length?skills:['Relevant background'],
+    gaps:gaps.length?gaps:['Specific details needed'],
+    strengths:skills.slice(0,3),
+    summary:`Keyword analysis shows ${Math.round(ratio*100)}% overlap with the job description. ${score>=75?'Good potential fit.':'May have relevant gaps.'} Upload an API key for full AI analysis.`,
+    recommendation:rec,
+    interview_questions:['Can you walk us through your most relevant experience for this role?','What specific skills from this job description do you feel strongest in?'],
+    _local:true
+  };
+}
+
+async function scoreResume(pKey,apiKey,model,text,name,jd){
+  // If no API key — use local keyword scoring immediately
+  if(!apiKey||apiKey.trim()===''){
+    return localScore(text,name,jd);
+  }
+
+  let raw='{}';
+  let apiError=null;
+  try{
+    raw=await PROVIDERS[pKey].call(apiKey,model,buildPrompt(text,name,jd));
+  }catch(e){
+    apiError=e.message||'API call failed';
+  }
+
+  // If API failed, fall back to local scorer (don't return score:0)
+  if(apiError){
+    const local=localScore(text,name,jd);
+    local.summary=`[API Error: ${apiError}] — Showing keyword-based estimate. ${local.summary}`;
+    local._apiError=apiError;
+    return local;
+  }
+
+  const cleaned=raw.replace(/```json|```/g,'').trim();
+  const m=cleaned.match(/\{[\s\S]*\}/);
+  try{
+    const parsed=JSON.parse(m?m[0]:cleaned);
+    // Ensure score is always a valid number between 0-100
+    if(typeof parsed.score!=='number'||isNaN(parsed.score)){parsed.score=localScore(text,name,jd).score;}
+    parsed.score=Math.min(100,Math.max(0,Math.round(parsed.score)));
+    return parsed;
+  }catch{
+    // JSON parse failed — use local scorer
+    const local=localScore(text,name,jd);
+    local.summary=`[Parse Error] — Showing keyword-based estimate. ${local.summary}`;
+    return local;
+  }
+}
+
+function buildFolderTree(files){const t={};files.forEach(f=>{const p=(f.relativePath||'').split('/');if(p.length>1){const k=p.slice(0,-1).join('/');t[k]=(t[k]||0)+1;}else{t['(root)']=(t['(root)']||0)+1;}});return t;}
+
+/* ── CHARTS ── */
+function DonutChart({data,total}){
+  const ref=useRef(),chart=useRef();
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(chart.current)chart.current.destroy();
+    const vals=[data.exact||.001,data.strong||.001,data.good||.001,data.fair||.001,data.weak||.001,data.below||.001];
+    chart.current=new Chart(ref.current.getContext('2d'),{type:'doughnut',data:{labels:['Exact 90%+','Strong 80%+','Good 65%+','Fair 50%+','Weak <50%','Below Filter'],datasets:[{data:vals,backgroundColor:['#7C3AED','#0EA5E9','#0D9488','#D97706','#E11D48','#E2E8F0'],borderColor:['#fff','#fff','#fff','#fff','#fff','#fff'],borderWidth:2,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>`${c.label}: ${c.raw}`}}}}});
+    return()=>{if(chart.current)chart.current.destroy();};
+  },[data,total]);
+  return(<div style={{position:'relative',height:'100%',width:'100%',display:'flex',alignItems:'center',justifyContent:'center'}}>
+    <canvas ref={ref} style={{maxHeight:'115px'}}/>
+    <div className="dcenter"><div className="dc-num">{(data.exact||0)+(data.strong||0)+(data.good||0)+(data.fair||0)+(data.weak||0)}</div><div className="dc-lbl">qualified</div></div>
+  </div>);
+}
+
+function BarChart({results,minScore}){
+  const ref=useRef(),chart=useRef();
+  useEffect(()=>{
+    if(!ref.current||!results.length)return;
+    if(chart.current)chart.current.destroy();
+    const sorted=[...results].sort((a,b)=>b.score-a.score).slice(0,8);
+    chart.current=new Chart(ref.current.getContext('2d'),{type:'bar',data:{labels:sorted.map(r=>r.candidate_name.split(' ')[0]?.substring(0,8)||'?'),datasets:[{data:sorted.map(r=>r.score),backgroundColor:sorted.map(r=>scoreColor(r.score)+'CC'),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>`${c.raw}%`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9,family:'Roboto Mono'},color:'#9EA3BF'}},y:{min:0,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9,family:'Roboto Mono'},color:'#9EA3BF',callback:v=>v+'%'},border:{display:false}},annotations:{line1:{type:'line',yMin:minScore,yMax:minScore,borderColor:'#E11D48',borderWidth:1.5,borderDash:[4,4]}}}}});
+    return()=>{if(chart.current)chart.current.destroy();};
+  },[results,minScore]);
+  return <canvas ref={ref} style={{maxHeight:'115px'}}/>;
+}
+
+function RadarChart({result}){
+  const ref=useRef(),chart=useRef();
+  useEffect(()=>{
+    if(!ref.current||!result)return;
+    if(chart.current)chart.current.destroy();
+    const tot=Math.max((result.matched_skills?.length||0)+(result.gaps?.length||0),1);
+    const pct=Math.round((result.matched_skills?.length||0)/tot*100);
+    const expSc=result.years_experience?Math.min(parseInt(result.years_experience)||5,10)*10:50;
+    const data=[pct,expSc,result.score,((result.strengths?.length||0)/3)*100,{'Strongly Recommend':95,'Recommend':80,'Consider':60,'Pass':30}[result.recommendation]||50];
+    const c=scoreColor(result.score);
+    chart.current=new Chart(ref.current.getContext('2d'),{type:'radar',data:{labels:['Skills','Exp','Score','Strengths','Fit'],datasets:[{data,backgroundColor:`${c}14`,borderColor:`${c}AA`,borderWidth:1.5,pointBackgroundColor:`${c}CC`,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{display:false},grid:{color:'rgba(0,0,0,0.05)'},pointLabels:{font:{size:9,family:'Roboto Mono'},color:'#9EA3BF'},angleLines:{color:'rgba(0,0,0,0.05)'}}},plugins:{legend:{display:false}}}});
+    return()=>{if(chart.current)chart.current.destroy();};
+  },[result]);
+  return <canvas ref={ref} style={{maxHeight:'115px'}}/>;
+}
+
+/* ── FILE ITEM ── */
+function FileItem({file,onRemove,minScore}){
+  const ext=file.file.name.split('.').pop().toUpperCase();
+  const icon=ext==='PDF'?'📄':ext==='DOCX'?'📝':'📃';
+  const sc=file.result?.score;
+  const tier=sc!=null?getTier(sc,minScore):null;
+  const cls=tier&&tier!=='below'?tier:file.status==='processing'?'processing':tier==='below'?'below':'';
+  const spCls={exact:'sp-ex',strong:'sp-st',good:'sp-go',fair:'sp-fa',weak:'sp-wk',below:'sp-bl'}[tier]||'sp-bl';
+  return(<div className={`fi ${cls}`}>
+    <span style={{fontSize:'0.75rem',flexShrink:0}}>{icon}</span>
+    <div style={{flex:1,minWidth:0}}>
+      <div className="fi-name">{file.file.name}</div>
+      {file.relativePath?.includes('/')&&<div className="fi-path">📁{file.relativePath.split('/').slice(0,-1).join('/')}</div>}
+    </div>
+    <span style={{fontSize:'0.55rem',color:'var(--text4)',fontFamily:'var(--f-mono)',flexShrink:0}}>{(file.file.size/1024).toFixed(0)}K</span>
+    {file.status==='processing'&&<span style={{color:'var(--violet)',fontSize:'0.65rem'}}>⟳</span>}
+    {tier&&<span className={`spill ${spCls}`}>{sc}%</span>}
+    {file.status==='ready'&&<button className="fi-rm" onClick={()=>onRemove(file.id)}>✕</button>}
+  </div>);
+}
+
+/* ── SCALE WIDGET ── */
+function FilterScale({minScore,onChange}){
+  const tiers=[{label:'0',v:0},{label:'20',v:20},{label:'40',v:40},{label:'50\nFair',v:50},{label:'65\nGood',v:65},{label:'80\nStrong',v:80},{label:'90\nExact',v:90},{label:'100',v:100}];
+  const tierDefs=[
+    {key:'weak',range:'1–49%',label:'Weak',cls:'st-weak',active:minScore<=49&&minScore>=1},
+    {key:'fair',range:'50–64%',label:'Fair',cls:'st-fair',active:minScore<=64&&minScore>=50},
+    {key:'good',range:'65–79%',label:'Good',cls:'st-good',active:minScore<=79&&minScore>=65},
+    {key:'strong',range:'80–89%',label:'Strong',cls:'st-strong',active:minScore<=89&&minScore>=80},
+    {key:'exact',range:'90–100%',label:'Exact',cls:'st-exact',active:minScore>=90},
+  ];
+  const curLabel=minScore===0?'Show All Candidates':minScore>=90?'Exact Matches Only (90%+)':minScore>=80?`Strong Matches & Above (${minScore}%+)`:minScore>=65?`Good Matches & Above (${minScore}%+)`:minScore>=50?`Fair Matches & Above (${minScore}%+)`:minScore>=1?`Weak Matches & Above (${minScore}%+)`:'Show All Candidates';
+  return(
+    <div className="scale-card">
+      <div className="scale-hdr">
+        <div className="scale-title">🎚 Filter Scale — Score Threshold<br/><span style={{fontSize:'0.62rem',color:'var(--text3)',fontWeight:400,fontFamily:'var(--f-mono)'}}>Drag to set minimum match score</span></div>
+        <div className="scale-val-badge">{minScore}%</div>
+      </div>
+      <div className="scale-track-wrap">
+        <div className="scale-track-bg">
+          <div className="scale-fill" style={{width:`${minScore}%`}}/>
+        </div>
+        <input type="range" min="0" max="100" step="1" value={minScore} onChange={e=>onChange(Number(e.target.value))} className="scale-input"/>
+      </div>
+      {/* tick marks */}
+      <div className="scale-ticks">
+        {[0,20,40,50,65,80,90,100].map(v=>(
+          <div key={v} className={`scale-tick ${Math.abs(v-minScore)<6?'highlight':''}`}>{v}%</div>
+        ))}
+      </div>
+      {/* tier bands */}
+      <div className="scale-tiers">
+        {tierDefs.map(t=>(
+          <div key={t.key} className={`scale-tier ${t.cls} ${t.active?'st-active':''}`} onClick={()=>onChange(t.key==='weak'?1:t.key==='fair'?50:t.key==='good'?65:t.key==='strong'?80:90)} style={{cursor:'pointer'}}>
+            <div>{t.label}</div>
+            <div style={{fontWeight:400,opacity:.8}}>{t.range}</div>
+          </div>
+        ))}
+      </div>
+      <div className="scale-current-label">{curLabel}</div>
+    </div>
+  );
+}
+
+/* ── RANK CARD ── */
+function RankCard({result,rank,expanded,onToggle,minScore}){
+  const tier=getTier(result.score,minScore);
+  const sc=result.score;
+  const scc=scoreColor(sc);
+  const rcc=recColor(result.recommendation);
+  const m=medal(rank);
+  return(<>
+    <div className={`rcard`} style={{borderLeft:`4px solid ${scc}`}}>
+      <div className="rcard-main">
+        <div className="rcard-rank">{m?<span className="r-medal">{m}</span>:<span className="r-num">#{rank+1}</span>}</div>
+        <div className="rcard-info">
+          <div className="rcard-name">{result.candidate_name}{result._local&&<span style={{fontSize:'0.52rem',background:'#FEF3C7',color:'#92400E',border:'1px solid #FDE68A',borderRadius:'4px',padding:'1px 5px',fontFamily:'var(--f-mono)',marginLeft:'6px',verticalAlign:'middle'}}>keyword scored</span>}</div>
+          <div className="rcard-role">{result.title}{result.years_experience&&<><span style={{color:'var(--border2)'}}>·</span>{result.years_experience}</>}</div>
+        </div>
+        <div className="rcard-score">
+          <div className="rbar-row">
+            <div className="rbar-bg"><div className="rbar-fill" style={{width:`${sc}%`,background:`linear-gradient(90deg,${scc}AA,${scc})`}}/></div>
+            <span className="rpct" style={{color:scc}}>{sc}%</span>
+          </div>
+        </div>
+        <div className="rcard-badges">
+          <span className={`tpill ${tierPillClass(tier)}`}>{tierEmoji(sc)} {tierName(sc)}</span>
+          {result.recommendation&&<span className="rpill" style={{background:`${rcc}12`,color:rcc,border:`1px solid ${rcc}28`,fontSize:'0.56rem',padding:'2px 6px',borderRadius:'5px',fontFamily:'var(--f-mono)'}}>{result.recommendation}</span>}
+        </div>
+        <div className="rtoggle"><button className="rtbtn" onClick={onToggle}>{expanded?'▲':'▼ Details'}</button></div>
+      </div>
+      {expanded&&(
+        <div className="rdetail">
+          <div className="rds">{result.summary}</div>
+          <div className="rdcols">
+            {result.matched_skills?.length>0&&<div><div className="rdct rdct-g">✓ Matched Skills</div><div className="tags">{result.matched_skills.map((s,i)=><span key={i} className="tag tm">{s}</span>)}</div></div>}
+            {result.gaps?.length>0&&<div><div className="rdct rdct-r">△ Gaps</div><div className="tags">{result.gaps.map((g,i)=><span key={i} className="tag tg">{g}</span>)}</div></div>}
+            {result.strengths?.length>0&&<div><div className="rdct rdct-v">⚡ Strengths</div><div className="tags">{result.strengths.map((s,i)=><span key={i} className="tag tv">{s}</span>)}</div></div>}
+          </div>
+          {result.interview_questions?.length>0&&(
+            <div className="iqb"><div className="iqt">💬 Interview Questions</div>{result.interview_questions.map((q,i)=><div key={i} className="iqq">{i+1}. {q}</div>)}</div>
+          )}
+        </div>
+      )}
+    </div>
+  </>);
+}
+
+/* ── ARIA CHATBOT ── */
+function ARIAChatbot({provider,apiKey,model,results,allScored,jd,minScore}){
+  const [open,setOpen]=useState(false);
+  const [msgs,setMsgs]=useState([{role:'assistant',content:`👋 Hi! I'm **ARIA** — Brainware AI's Recruitment Intelligence Assistant.\n\nI can help you analyse results, compare candidates, explain scores, and suggest interview questions.\n\nHow can I assist today?`,time:ts()}]);
+  const [input,setInput]=useState('');
+  const [typing,setTyping]=useState(false);
+  const [notif,setNotif]=useState(1);
+  const endRef=useRef();
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'});},[msgs,typing]);
+
+  const CHIPS=['Who is the top candidate?','Score summary','Common skill gaps','Interview questions','How many qualified?','Recommend next steps'];
+
+  function buildCtx(){
+    let c=`You are ARIA, Brainware AI's Recruitment Intelligence Assistant. Be concise, warm, and expert.\n`;
+    if(jd)c+=`JOB DESCRIPTION:\n${jd.substring(0,500)}\n\n`;
+    c+=`FILTER: Showing candidates scoring ${minScore}%+\n`;
+    if(results.length){c+=`QUALIFIED CANDIDATES (${results.length}):\n`;results.forEach((r,i)=>{c+=`#${i+1} ${r.candidate_name} | ${r.title} | ${r.score}% | ${r.recommendation}\nMatched: ${(r.matched_skills||[]).join(', ')}\nGaps: ${(r.gaps||[]).join(', ')}\n\n`;});}
+    else c+=`No candidates meet the ${minScore}%+ threshold. ${allScored.length} total screened.\n`;
+    c+=`\nBe concise (under 200 words). Use bullet points for lists.`;
+    return c;
+  }
+
+  const send=async(text)=>{
+    const msg=text||input.trim();
+    if(!msg||typing)return;
+    setInput('');setNotif(0);
+    setMsgs(prev=>[...prev,{role:'user',content:msg,time:ts()}]);
+    setTyping(true);
+    try{
+      let reply='';
+      if(apiKey&&PROVIDERS[provider]?.chat){
+        const hist=msgs.slice(-6).map(m=>({role:m.role,content:m.content}));
+        reply=await PROVIDERS[provider].chat(apiKey,model,[{role:'user',content:buildCtx()},...hist,{role:'user',content:msg}]);
+      } else {
+        const lc=msg.toLowerCase();
+        if(lc.includes('top')||lc.includes('#1')||lc.includes('best'))reply=results.length?`🥇 **Top Candidate: ${results[0].candidate_name}**\n\n• Score: ${results[0].score}% (${tierName(results[0].score)})\n• Role: ${results[0].title}\n• Recommendation: ${results[0].recommendation}\n\n${results[0].summary}`:'No candidates have qualified yet.';
+        else if(lc.includes('how many')||lc.includes('count'))reply=`📊 **Summary:**\n• Total screened: ${allScored.length}\n• Qualified (${minScore}%+): **${results.length}**\n• Exact (90%+): **${results.filter(r=>r.score>=90).length}**\n• Strong (80-89%): **${results.filter(r=>r.score>=80&&r.score<90).length}**\n• Good (65-79%): **${results.filter(r=>r.score>=65&&r.score<80).length}**`;
+        else if(lc.includes('interview'))reply=results[0]?.interview_questions?.length?`💬 **Interview Questions for ${results[0].candidate_name}:**\n\n${results[0].interview_questions.map((q,i)=>`${i+1}. ${q}`).join('\n')}`:'Run screening first.';
+        else if(lc.includes('score')||lc.includes('summar'))reply=results.length?`📈 **Score Rankings:**\n${results.slice(0,8).map((r,i)=>`${medal(i)||'#'+(i+1)} ${r.candidate_name}: **${r.score}%** — ${tierName(r.score)}`).join('\n')}`:'No results yet.';
+        else if(lc.includes('gap')||lc.includes('missing')||lc.includes('skill'))reply=results.length?`🔍 **Common Skill Gaps:**\n${[...new Set(results.flatMap(r=>r.gaps||[]))].slice(0,6).map(g=>`• ${g}`).join('\n')}`:'Run screening first.';
+        else reply=`I'm ARIA, Brainware AI's assistant! 🤖\n\nCurrent filter: **${minScore}%+** threshold\nQualified: **${results.length}** of ${allScored.length} screened\n\nTry asking:\n• "Who is the top candidate?"\n• "Score summary"\n• "What are the skill gaps?"${!apiKey?'\n\n⚠️ *Add an API key for full AI responses.*':''}`;
+      }
+      setMsgs(prev=>[...prev,{role:'assistant',content:reply,time:ts()}]);
+    }catch(e){setMsgs(prev=>[...prev,{role:'assistant',content:`⚠️ Error: ${e.message}`,time:ts()}]);}
+    setTyping(false);
+  };
+
+  const fmt=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+
+  return(
+    <div className="bot-wrap">
+      {open&&(
+        <div className="chat-win">
+          <div className="chat-hdr">
+            <div className="crm">
+              <div className="crm-hd"><div className="crm-eye"/><div className="crm-eye"/></div>
+              <div className="crm-bd"/><div className="crm-ant"/>
+            </div>
+            <div className="chi">
+              <div className="chi-name">ARIA <span>· Brainware AI</span></div>
+              <div className="chi-status"><div className="st-dot"/>Recruitment Assistant · {PROVIDERS[provider].name}</div>
+            </div>
+            <button className="ch-close" onClick={()=>setOpen(false)}>✕</button>
+          </div>
+          <div className="chat-msgs">
+            {msgs.map((m,i)=>(
+              <div key={i} className={`msg ${m.role==='assistant'?'msg-bot':'msg-user'}`}>
+                {m.role==='assistant'?<div className="bot-av">🤖</div>:<div className="user-av">U</div>}
+                <div>
+                  <div className="msg-bbl" dangerouslySetInnerHTML={{__html:fmt(m.content)}}/>
+                  <div className="msg-time">{m.time}</div>
+                </div>
+              </div>
+            ))}
+            {typing&&(
+              <div className="msg msg-bot">
+                <div className="bot-av">🤖</div>
+                <div className="tbb"><div className="td"/><div className="td"/><div className="td"/></div>
+              </div>
+            )}
+            <div ref={endRef}/>
+          </div>
+          <div className="qchips">{CHIPS.map((c,i)=><button key={i} className="chip" onClick={()=>send(c)}>{c}</button>)}</div>
+          <div className="cinput-row">
+            <input className="cinput" placeholder="Ask ARIA about your candidates..." value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}}/>
+            <button className="csend" onClick={()=>send()} disabled={!input.trim()||typing}>➤</button>
+          </div>
+        </div>
+      )}
+      <button className={`bot-fab ${open?'open':''}`} onClick={()=>{setOpen(o=>!o);setNotif(0);}}>
+        <div className="bf-face">
+          <div className="bf-hd"><div className="bf-eye"/><div className="bf-eye"/></div>
+          <div className="bf-bd"/><div className="bf-ant"/>
+        </div>
+        {!open&&notif>0&&<div className="fab-notif">{notif}</div>}
+      </button>
+    </div>
+  );
+}
+
+/* PDF */
+function genPDF(results,jd,provName,model,minScore){
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const avg=results.length?Math.round(results.reduce((a,r)=>a+r.score,0)/results.length):0;
+  const m=(i)=>i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+  const bc=(s)=>scoreColor(s);
+  const card=(r,rank)=>`<div style="border:1px solid #E2E8F0;border-left:5px solid ${bc(r.score)};border-radius:12px;padding:16px 20px;margin-bottom:12px;background:#FAFBFF;page-break-inside:avoid"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">${m(rank)}</span><div><div style="font-size:14px;font-weight:800;color:#18191F">${r.candidate_name}</div><div style="font-size:11px;color:#6B7092;font-family:monospace">${r.title}${r.years_experience?' · '+r.years_experience:''}${r.education?' · '+r.education:''}</div></div></div><div style="text-align:right"><div style="font-size:26px;font-weight:900;color:${bc(r.score)};font-family:monospace;line-height:1">${r.score}%</div><div style="font-size:10px;color:#6B7092;margin-top:2px;font-family:monospace">${tierName(r.score)} · ${r.recommendation||''}</div></div></div><div style="background:#E2E8F0;border-radius:4px;height:5px;margin-bottom:10px"><div style="width:${r.score}%;height:100%;background:${bc(r.score)};border-radius:4px"></div></div><p style="font-size:11.5px;color:#374151;font-style:italic;line-height:1.55;margin-bottom:8px">${r.summary}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${r.matched_skills?.length?`<div><div style="font-size:9px;font-family:monospace;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">✓ Matched Skills</div><div>${r.matched_skills.map(s=>`<span style="background:#ECFDF5;color:#065F46;padding:2px 6px;border-radius:4px;font-size:9px;font-family:monospace;margin:2px 2px 0 0;display:inline-block">${s}</span>`).join('')}</div></div>`:''}${r.gaps?.length?`<div><div style="font-size:9px;font-family:monospace;font-weight:700;color:#E11D48;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">△ Gaps</div><div>${r.gaps.map(g=>`<span style="background:#FFF1F2;color:#9F1239;padding:2px 6px;border-radius:4px;font-size:9px;font-family:monospace;margin:2px 2px 0 0;display:inline-block">${g}</span>`).join('')}</div></div>`:''}</div>${r.interview_questions?.length?`<div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:6px;padding:8px 10px;margin-top:8px"><div style="font-size:9px;font-family:monospace;font-weight:700;color:#D97706;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">💬 Interview Questions</div>${r.interview_questions.map((q,i)=>`<div style="font-size:10.5px;color:#78350F;margin-bottom:3px">${i+1}. ${q}</div>`).join('')}</div>`:''}</div>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fraunces:wght@700&display=swap" rel="stylesheet"/><title>Brainware AI Report</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;padding:28px 32px;max-width:860px;margin:0 auto;color:#18191F}@media print{@page{margin:1.5cm;size:A4}}h1{font-family:'Fraunces',serif;font-size:22px;font-weight:700;margin-bottom:2px}hr{border:none;border-top:1.5px solid #E2E8F0;margin:14px 0}.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.sc{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;text-align:center}.sn{font-size:22px;font-weight:900;font-family:monospace}.sl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#9EA3BF;margin-top:2px}.rr{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F1F5F9}.rr:last-child{border:none}</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div style="width:34px;height:34px;background:linear-gradient(135deg,#7C3AED,#0EA5E9);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px">🧠</div><h1>Brainware AI</h1></div><div style="font-size:11px;color:#6B7092;font-family:monospace">Resume Filter Report · Provider: ${provName} · Model: ${model} · ${date}</div></div><div style="background:linear-gradient(135deg,#EDE9FE,#E0F2FE);border:1px solid #C4B5FD;border-radius:10px;padding:10px 16px;text-align:center"><div style="font-size:22px;font-weight:900;color:#7C3AED;font-family:monospace">${minScore}%+</div><div style="font-size:9px;color:#6366F1;font-family:monospace;font-weight:700">FILTER THRESHOLD</div></div></div>
+<hr/><div class="sg"><div class="sc"><div class="sn" style="color:#7C3AED">${results.filter(r=>r.score>=90).length}</div><div class="sl">Exact (90%+)</div></div><div class="sc"><div class="sn" style="color:#0EA5E9">${results.filter(r=>r.score>=80&&r.score<90).length}</div><div class="sl">Strong (80-89%)</div></div><div class="sc"><div class="sn" style="color:#0D9488">${results.filter(r=>r.score>=65&&r.score<80).length}</div><div class="sl">Good (65-79%)</div></div><div class="sc"><div class="sn" style="color:#D97706">${avg}%</div><div class="sl">Avg Score</div></div></div>
+<hr/><div style="font-family:monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;margin-bottom:8px">🏆 Rankings</div><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px;margin-bottom:14px">${results.map((r,i)=>`<div class="rr"><span style="font-size:17px;min-width:24px">${m(i)}</span><div style="flex:1"><div style="font-size:12px;font-weight:800">${r.candidate_name}</div><div style="font-size:10px;color:#6B7092;font-family:monospace">${r.title}</div></div><div style="background:${bc(r.score)};color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:800;font-family:monospace">${r.score}%</div><div style="min-width:100px;text-align:right;font-size:10px;color:#6B7092;font-family:monospace">${tierName(r.score)}</div></div>`).join('')}</div>
+<hr/><div style="font-family:monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;margin-bottom:10px">📊 Candidate Profiles</div>${results.map((r,i)=>card(r,i)).join('')}
+<hr/><div style="font-size:10px;color:#94A3B8;text-align:center;font-family:monospace">Brainware AI Resume Filter · Powered by ${provName} · ${date}</div>
+<script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+
+/* ══ APP ══ */
+function App(){
+  const [provider,setProvider]=useState('groq');
+  const [model,setModel]=useState(PROVIDERS.groq.models[0]);
+  const [apiKeys,setApiKeys]=useState({groq:'',gemini:'',mistral:'',deepseek:'',claude:'',openai:''});
+  const [jd,setJd]=useState('');
+  const [files,setFiles]=useState([]);
+  const [allScored,setAllScored]=useState([]);
+  const [running,setRunning]=useState(false);
+  const [uploadTab,setUploadTab]=useState('files');
+  const [dragOver,setDragOver]=useState(false);
+  const [folderOver,setFolderOver]=useState(false);
+  const [progress,setProgress]=useState(0);
+  const [errorMsg,setErrorMsg]=useState('');
+  const [minScore,setMinScore]=useState(0);
+  const [filter,setFilter]=useState('all');
+  const [expanded,setExpanded]=useState({});
+  const [gpdf,setGpdf]=useState(false);
+  const [activeNav,setActiveNav]=useState('screen');
+  const fileRef=useRef(),folderRef=useRef(),idRef=useRef(0);
+
+  const prov=PROVIDERS[provider];
+  const curKey=apiKeys[provider];
+  const switchProvider=p=>{setProvider(p);setModel(PROVIDERS[p].models[0]);};
+
+  // Derived results filtered by minScore
+  const results=allScored.filter(r=>r.score>=minScore).sort((a,b)=>b.score-a.score);
+
+  const addRawFiles=useCallback((rawFiles,pathMap={})=>{
+    const valid=Array.from(rawFiles).filter(f=>f.name.match(/\.(pdf|docx|txt)$/i));
+    setFiles(prev=>[...prev,...valid.map(f=>({id:++idRef.current,file:f,status:'ready',result:null,relativePath:pathMap[f.name]||f.webkitRelativePath||''}))]);
+  },[]);
+  const handleFolderInput=e=>{const pm={};Array.from(e.target.files).forEach(f=>{if(f.webkitRelativePath)pm[f.name]=f.webkitRelativePath;});addRawFiles(e.target.files,pm);};
+  function traverseDir(dir,col,done){dir.createReader().readEntries(entries=>{let p=entries.length;if(!p){done();return;}entries.forEach(en=>{if(en.isFile)en.file(f=>{col.push(f);if(--p===0)done();});else if(en.isDirectory)traverseDir(en,col,()=>{if(--p===0)done();});else{if(--p===0)done();}});});}
+  const handleDrop=(e,isFolder)=>{e.preventDefault();isFolder?setFolderOver(false):setDragOver(false);const items=e.dataTransfer.items;const col=[];if(items){Array.from(items).forEach(item=>{const en=item.webkitGetAsEntry?.();if(en?.isDirectory)traverseDir(en,col,()=>{if(col.length)addRawFiles(col);});else{const f=item.getAsFile();if(f)col.push(f);}});if(col.length&&!items[0]?.webkitGetAsEntry?.()?.isDirectory)addRawFiles(col);}else{addRawFiles(e.dataTransfer.files);}};
+  const removeFile=id=>setFiles(p=>p.filter(f=>f.id!==id));
+  const clearAll=()=>{setFiles([]);setAllScored([]);setProgress(0);setErrorMsg('');setExpanded({});};
+
+  const folderFiles=files.filter(f=>f.relativePath?.includes('/'));
+  const folderTree=buildFolderTree(folderFiles);
+
+  const runScreening=async()=>{
+    if(!jd.trim()||files.length===0)return;
+    setRunning(true);setAllScored([]);setProgress(0);setErrorMsg('');setExpanded({});
+    setMinScore(0); // Reset filter to show all results
+    setFiles(p=>p.map(f=>({...f,status:'processing'})));
+    const allSc=[];
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      try{
+        const text=await extractText(f.file);
+        const res=await scoreResume(provider,curKey,model,text,f.file.name,jd);
+        const tier=getTier(res.score,0);
+        setFiles(p=>p.map(x=>x.id===f.id?{...x,status:tier==='below'?'below':tier,result:res}:x));
+        allSc.push({...res,fileName:f.file.name,id:f.id});
+        setAllScored([...allSc]);
+      }catch(err){
+        setFiles(p=>p.map(x=>x.id===f.id?{...x,status:'below',result:{score:0}}:x));
+        setErrorMsg(`Error on ${f.file.name}: ${err.message}`);
+      }
+      setProgress(Math.round(((i+1)/files.length)*100));
+    }
+    setRunning(false);
+    // Auto-scroll to results
+    setTimeout(()=>{
+      const el=document.getElementById('results-panel');
+      if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    },200);
+  };
+
+  const exportCSV=()=>{
+    const rows=[['Rank','Candidate','Title','Experience','Education','Score','Tier','Recommendation','Provider','Model','File','Matched Skills','Gaps','Strengths','Summary']];
+    results.forEach((r,i)=>rows.push([i+1,r.candidate_name,r.title,r.years_experience||'',r.education||'',r.score,tierName(r.score),r.recommendation||'',prov.name,model,r.fileName,(r.matched_skills||[]).join('; '),(r.gaps||[]).join('; '),(r.strengths||[]).join('; '),r.summary]));
+    const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`brainware_${minScore}pct_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  };
+
+  // data for charts
+  const tierCounts={
+    exact:allScored.filter(r=>r.score>=90).length,
+    strong:allScored.filter(r=>r.score>=80&&r.score<90).length,
+    good:allScored.filter(r=>r.score>=65&&r.score<80).length,
+    fair:allScored.filter(r=>r.score>=50&&r.score<65).length,
+    weak:allScored.filter(r=>r.score>0&&r.score<50).length,
+    below:allScored.filter(r=>r.score<minScore&&r.score>=0).length,
+  };
+  const belowFilter=allScored.length-results.length;
+  const avg=results.length?Math.round(results.reduce((a,r)=>a+r.score,0)/results.length):0;
+  const topC=results[0]||null;
+
+  const navItems=[
+    {id:'screen',icon:'🎯',label:'Resume Screening',badge:files.length||null},
+    {id:'results',icon:'📊',label:'Results & Rankings',badge:results.length||null,bg:results.length?'g':null},
+    {id:'analytics',icon:'📈',label:'Analytics',badge:allScored.length>0?'Live':null,bg:'g'},
+    {id:'export',icon:'📄',label:'Export',badge:null},
+    {id:'settings',icon:'⚙️',label:'AI Config',badge:null},
+    {id:'aria',icon:'🤖',label:'ARIA Assistant',badge:'Chat',bg:null},
+  ];
+
+  return(
+    <div className="layout">
+      {/* SIDEBAR */}
+      <div className="sidebar">
+        <div className="sb-brand">
+          <div className="sb-brand-row">
+            <div className="sb-logo">🧠</div>
+            <div><div className="sb-name">Brain<em>ware</em> <span style={{color:'var(--sky)'}}>AI</span></div></div>
+          </div>
+          <div className="sb-tag">Resume Filter · v10.0</div>
+        </div>
+        <div className="sb-nav">
+          <div className="sb-section">Main</div>
+          {navItems.slice(0,2).map(item=>(
+            <button key={item.id} className={`sb-item ${activeNav===item.id?'on':''}`} onClick={()=>setActiveNav(item.id)}>
+              <span className="sb-icon">{item.icon}</span><span style={{flex:1}}>{item.label}</span>
+              {item.badge&&<span className={`sb-badge ${item.bg||''}`}>{item.badge}</span>}
+            </button>
+          ))}
+          <div className="sb-section">Analysis</div>
+          {navItems.slice(2,4).map(item=>(
+            <button key={item.id} className={`sb-item ${activeNav===item.id?'on':''}`} onClick={()=>setActiveNav(item.id)}>
+              <span className="sb-icon">{item.icon}</span><span style={{flex:1}}>{item.label}</span>
+              {item.badge&&<span className={`sb-badge ${item.bg||''}`}>{item.badge}</span>}
+            </button>
+          ))}
+          <div className="sb-section">Tools</div>
+          {navItems.slice(4).map(item=>(
+            <button key={item.id} className={`sb-item ${activeNav===item.id?'on':''}`} onClick={()=>setActiveNav(item.id)}>
+              <span className="sb-icon">{item.icon}</span><span style={{flex:1}}>{item.label}</span>
+              {item.badge&&<span className={`sb-badge ${item.bg||''}`}>{item.badge}</span>}
+            </button>
+          ))}
+          <div className="sb-section">Scale Guide</div>
+          <div style={{padding:'6px 10px'}}>
+            {[{s:'🌟 90–100%',c:'var(--violet)',l:'Exact'},{s:'✅ 80–89%',c:'var(--sky)',l:'Strong'},{s:'💚 65–79%',c:'var(--teal)',l:'Good'},{s:'🟡 50–64%',c:'var(--amber)',l:'Fair'},{s:'🔴  1–49%',c:'var(--rose)',l:'Weak'}].map(t=>(
+              <div key={t.l} style={{display:'flex',alignItems:'center',gap:6,padding:'3px 0',fontSize:'0.65rem',color:'#6B7092',fontFamily:'var(--f-mono)'}}>
+                <span>{t.s}</span><span style={{marginLeft:'auto',color:t.c,fontWeight:600}}>{t.l}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="sb-footer">
+          <div className="sb-provider" onClick={()=>setActiveNav('settings')}>
+            <div className="sb-p-dot" style={{background:prov.dot}}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div className="sb-p-name" style={{display:'flex',alignItems:'center',gap:'5px'}}>
+                {prov.name}
+                {prov.isFree&&<span style={{background:'#ECFDF5',color:'#065F46',border:'1px solid #A7F3D0',borderRadius:'3px',padding:'0px 4px',fontSize:'0.48rem',fontFamily:'var(--f-mono)',fontWeight:700}}>FREE</span>}
+              </div>
+              <div className="sb-p-model">{model}</div>
+            </div>
+            <span className={`sb-p-ks ${curKey?'ks-ok':'ks-no'}`}>{curKey?'✓':'⚠'}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* CONTENT */}
+      <div className="content">
+        <div className="topbar">
+          <div>
+            <div className="topbar-title">Brainware AI — Resume Filter</div>
+            <div className="topbar-sub">Threshold: {minScore}% · {results.length} qualified of {allScored.length} screened · {prov.name}</div>
+          </div>
+          <div className="tb-actions">
+            <div className="tb-chip"><div className="tb-chip-dot"/>{allScored.length>0?`${results.length} shown / ${allScored.length} total`:'Ready to screen'}</div>
+            {results.length>0&&<button className="tb-chip btn" onClick={exportCSV}>↓ CSV</button>}
+            {results.length>0&&<button className="tb-chip btn" style={{background:'var(--violet-l)',borderColor:'var(--violet-m)',color:'var(--violet)'}} onClick={()=>{setGpdf(true);genPDF(results,jd,prov.name,model,minScore);setTimeout(()=>setGpdf(false),1200);}}>📄 PDF</button>}
+            <button className="aria-btn"><div className="aria-dot"/>ARIA Chat</button>
+          </div>
+        </div>
+
+        <div className="dash-body">
+          {/* HERO BANNER – COMPACT */}
+          <div className="hero">
+            <div className="hero-bg"/>
+            <div className="hero-blob hb1"/><div className="hero-blob hb2"/><div className="hero-blob hb3"/><div className="hero-blob hb4"/>
+            <div className="hero-dots"/>
+            <div className="hero-content">
+              <div className="hero-left">
+                <div className="hero-logo-block">
+                  <div className="hero-logo-icon">🧠</div>
+                </div>
+                <div className="hero-text">
+                  <div className="hero-eyebrow">🧠 Brainware AI · Resume Intelligence</div>
+                  <h2 className="hero-h"><span className="v">Screen Smarter.</span> <span className="s">Rank Better.</span> Hire Faster.</h2>
+                  <p className="hero-p">AI-powered screening with 0–100% scale filter, multi-tier ranking, PDF reports & ARIA chatbot.</p>
+                  <div className="hero-pills">
+                    <span className="hero-pill hp-v">🎚 Scale Filter</span>
+                    <span className="hero-pill hp-s">⚡ 6 AI Providers</span>
+                    <span className="hero-pill hp-e">📊 Live Charts</span>
+                    <span className="hero-pill hp-p">🤖 ARIA Chat</span>
+                  </div>
+                </div>
+              </div>
+              <div className="hero-right">
+                <div className="hero-stat-card"><div className="hsc-num" style={{color:'var(--violet)'}}>{allScored.length||'—'}</div><div className="hsc-lbl">Screened</div></div>
+                <div className="hero-stat-card"><div className="hsc-num" style={{color:'var(--emerald)'}}>{results.length||'—'}</div><div className="hsc-lbl">Showing</div></div>
+                <div className="hero-stat-card"><div className="hsc-num" style={{color:'var(--sky)',fontSize:'1.1rem'}}>{minScore}%+</div><div className="hsc-lbl">Filter</div></div>
+              </div>
+            </div>
+          </div>
+
+          {/* MAIN GRID */}
+          <div className="two-col">
+            {/* LEFT: FORM */}
+            <div style={{display:'flex',flexDirection:'column',gap:14}}>
+
+              {/* PROVIDER */}
+              <div className="card">
+                <div className="sec-hdr">
+                  <div className="sec-title sec-v">AI Provider</div>
+                  <span style={{fontSize:'0.62rem',background:'#ECFDF5',color:'#065F46',border:'1px solid #A7F3D0',borderRadius:'99px',padding:'2px 9px',fontFamily:'var(--f-mono)',fontWeight:600}}>🆓 Free options available</span>
+                </div>
+
+                {/* Free providers first */}
+                <div style={{fontSize:'0.58rem',color:'var(--text4)',fontFamily:'var(--f-mono)',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'5px',marginTop:'2px'}}>🆓 Completely Free</div>
+                <div className="pgrid" style={{marginBottom:'6px'}}>
+                  {Object.entries(PROVIDERS).filter(([,p])=>p.isFree).map(([key,p])=>(
+                    <div key={key} className={`pcard ${provider===key?'sel':''}`}
+                      style={provider===key?{borderColor:p.sel,boxShadow:`0 0 0 2px ${p.sel}18`,borderWidth:'1.5px'}:{}}
+                      onClick={()=>switchProvider(key)}>
+                      <div className="pdot" style={{background:p.dot}}/>
+                      <div style={{flex:1,minWidth:0}}><div className="pname">{p.name}</div><div className="psub">{p.sub}</div></div>
+                      <span className="pbadge" style={{background:'#ECFDF5',color:'#065F46',border:'1px solid #A7F3D0',fontSize:'0.5rem',padding:'1px 4px',borderRadius:'4px',fontFamily:'var(--f-mono)',fontWeight:700}}>FREE</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{fontSize:'0.58rem',color:'var(--text4)',fontFamily:'var(--f-mono)',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'5px',marginTop:'8px'}}>💳 Paid (Low Cost)</div>
+                <div className="pgrid" style={{marginBottom:'10px'}}>
+                  {Object.entries(PROVIDERS).filter(([,p])=>!p.isFree).map(([key,p])=>(
+                    <div key={key} className={`pcard ${provider===key?'sel':''}`}
+                      style={provider===key?{borderColor:p.sel,boxShadow:`0 0 0 2px ${p.sel}18`,borderWidth:'1.5px'}:{opacity:0.85}}
+                      onClick={()=>switchProvider(key)}>
+                      <div className="pdot" style={{background:p.dot}}/>
+                      <div style={{flex:1,minWidth:0}}><div className="pname">{p.name}</div><div className="psub">{p.sub}</div></div>
+                      <span className="pbadge" style={{background:'#FEF3C7',color:'#92400E',border:'1px solid #FDE68A',fontSize:'0.5rem',padding:'1px 4px',borderRadius:'4px',fontFamily:'var(--f-mono)',fontWeight:700}}>PAID</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="frow"><span className="flbl">Model</span>
+                  <select value={model} onChange={e=>setModel(e.target.value)}>
+                    {prov.models.map(m=><option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+
+                {/* Free limit banner */}
+                {prov.freeLimit&&(
+                  <div style={{background:prov.isFree?'#ECFDF5':'#FEF3C7',border:`1px solid ${prov.isFree?'#A7F3D0':'#FDE68A'}`,borderRadius:'7px',padding:'5px 9px',fontSize:'0.63rem',color:prov.isFree?'#065F46':'#92400E',fontFamily:'var(--f-mono)',marginBottom:'8px',display:'flex',alignItems:'center',gap:'6px'}}>
+                    <span style={{fontSize:'14px'}}>{prov.isFree?'🆓':'💲'}</span>
+                    {prov.freeLimit}
+                  </div>
+                )}
+
+                <div className="frow"><span className="flbl">API Key</span>
+                  <input type="password" placeholder={prov.kp} value={curKey} onChange={e=>setApiKeys(k=>({...k,[provider]:e.target.value}))}/>
+                  <span className={`kstat ${curKey?'ks-ok':'ks-no'}`}>{curKey?'✓ Set':'⚠ None'}</span>
+                </div>
+
+                {/* How to get key guide */}
+                {!curKey&&prov.howToGet&&(
+                  <div style={{marginTop:'7px',background:'#F0F4FF',border:'1px solid #C7D2FE',borderRadius:'9px',padding:'9px 11px'}}>
+                    <div style={{fontSize:'0.64rem',fontWeight:700,color:'#3730A3',marginBottom:'6px',display:'flex',alignItems:'center',gap:'5px'}}>
+                      <span style={{fontSize:'14px'}}>🔑</span> How to get a {prov.name} API key {prov.isFree&&<span style={{background:'#ECFDF5',color:'#065F46',border:'1px solid #A7F3D0',borderRadius:'4px',padding:'1px 5px',fontSize:'0.55rem',fontFamily:'var(--f-mono)'}}>FREE</span>}
+                    </div>
+                    {prov.howToGet.split('\n').map((step,i)=>(
+                      <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'7px',marginBottom:'3px',fontSize:'0.65rem',color:'#374151',fontFamily:'var(--f-mono)'}}>
+                        <span style={{background:'#C7D2FE',color:'#3730A3',borderRadius:'50%',width:'16px',height:'16px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'0.52rem',fontWeight:700,flexShrink:0,marginTop:'1px'}}>{i+1}</span>
+                        <span style={{lineHeight:1.45}}>{step.replace(/^\d+\.\s*/,'')}</span>
+                      </div>
+                    ))}
+                    <div style={{marginTop:'7px',borderTop:'1px solid #C7D2FE',paddingTop:'6px',fontSize:'0.6rem',color:'#6B7092',fontFamily:'var(--f-mono)'}}>
+                      → <a href={`https://${prov.hint.split('→')[0].trim()}`} style={{color:'var(--indigo)',textDecoration:'underline'}} target="_blank" rel="noopener noreferrer">{prov.hint.split('→')[0].trim()}</a>
+                    </div>
+                  </div>
+                )}
+
+                {!curKey&&(
+                  <div style={{marginTop:'7px',background:'#FFFBEB',border:'1px solid #FDE68A',borderRadius:'7px',padding:'6px 9px',fontSize:'0.63rem',color:'#92400E',fontFamily:'var(--f-mono)',lineHeight:1.5}}>
+                    ⚡ <strong>No key?</strong> Built-in keyword scoring works right now — add a key for full AI analysis.
+                  </div>
+                )}
+              </div>
+
+              {/* JD */}
+              <div className="card">
+                <div className="sec-hdr"><div className="sec-title sec-p">Job Description</div></div>
+                <textarea className="jd-ta" placeholder="Paste the full job description — required skills, experience, qualifications..." value={jd} onChange={e=>setJd(e.target.value)}/>
+              </div>
+
+              {/* 0–100% FILTER SCALE */}
+              <FilterScale minScore={minScore} onChange={setMinScore}/>
+
+              {/* UPLOAD */}
+              <div className="card">
+                <div className="sec-hdr"><div className="sec-title sec-e">Upload Resumes</div></div>
+                <div className="utabs">
+                  <button className={`utab ${uploadTab==='files'?'on':''}`} onClick={()=>setUploadTab('files')}>📄 Individual Files</button>
+                  <button className={`utab ${uploadTab==='folder'?'on':''}`} onClick={()=>setUploadTab('folder')}>📁 Import Folder</button>
+                </div>
+                {uploadTab==='files'&&(
+                  <div className={`dzone ${dragOver?'dzon-over':''}`} onClick={()=>fileRef.current.click()}
+                    onDragOver={e=>{e.preventDefault();setDragOver(true);}} onDragLeave={()=>setDragOver(false)} onDrop={e=>handleDrop(e,false)}>
+                    <div className="dzi">📄</div>
+                    <div className="dzt" style={{color:'var(--indigo)'}}>Drop files or click to browse</div>
+                    <div className="dzs">.PDF · .DOCX · .TXT · multiple files</div>
+                    <input ref={fileRef} type="file" multiple accept=".pdf,.docx,.txt" style={{display:'none'}} onChange={e=>addRawFiles(e.target.files)}/>
+                  </div>
+                )}
+                {uploadTab==='folder'&&(
+                  <>
+                    <div className={`fzone ${folderOver?'fzon-over':''}`} onClick={()=>folderRef.current.click()}
+                      onDragOver={e=>{e.preventDefault();setFolderOver(true);}} onDragLeave={()=>setFolderOver(false)} onDrop={e=>handleDrop(e,true)}>
+                      <div className="dzi">📁</div>
+                      <div className="dzt" style={{color:'var(--emerald)'}}>Select folder or drop here</div>
+                      <div className="dzs">All .PDF · .DOCX · .TXT · subfolders included</div>
+                      <input ref={folderRef} type="file" webkitdirectory="true" mozdirectory="true" directory="true" multiple accept=".pdf,.docx,.txt" style={{display:'none'}} onChange={handleFolderInput}/>
+                    </div>
+                    {Object.keys(folderTree).length>0&&(
+                      <div className="ftree">
+                        <div className="ftree-hdr"><span className="ftree-title">📁 Folder structure</span><button className="ftree-clr" onClick={()=>setFiles(p=>p.filter(f=>!f.relativePath?.includes('/')))}>clear</button></div>
+                        {Object.entries(folderTree).map(([k,c])=><div key={k} className="ftree-node"><span style={{color:'var(--emerald)'}}>{k.includes('/')?'└':'📂'}</span><span>{k.split('/').pop()}</span><span style={{color:'var(--text4)',fontFamily:'var(--f-mono)',fontSize:'0.56rem',marginLeft:4}}>{c} files</span></div>)}
+                      </div>
+                    )}
+                  </>
+                )}
+                {files.length>0&&(
+                  <>
+                    <div className="fcb">
+                      <span className="fct">{files.length} file{files.length!==1?'s':''} queued{folderFiles.length>0?` · ${folderFiles.length} from folder`:''}</span>
+                      <button className="clrb" onClick={clearAll}>Clear all</button>
+                    </div>
+                    <div className="flist">{files.map(f=><FileItem key={f.id} file={f} onRemove={removeFile} minScore={minScore}/>)}</div>
+                  </>
+                )}
+                {errorMsg&&<div className="errb">⚠ {errorMsg}</div>}
+                {running&&<div className="prog-wrap"><div className="prog-bar" style={{width:`${progress}%`}}/></div>}
+                <button className="run-btn" onClick={runScreening} disabled={running||!jd.trim()||files.length===0}>
+                  {running&&<span className="spin"/>}
+                  {running?`Screening ${files.length} resumes · ${progress}%`:`🧠 Screen ${files.length||''} Resume${files.length!==1?'s':''} with Brainware AI`}
+                </button>
+              </div>
+            </div>
+
+            {/* RIGHT: RESULTS */}
+            <div id="results-panel" style={{display:'flex',flexDirection:'column',gap:0,minHeight:0}}>
+
+              {/* RESULTS READY BANNER */}
+              {allScored.length>0&&!running&&(
+                <div style={{background:'linear-gradient(135deg,#ECFDF5,#EEF2FF)',border:'1px solid #A7F3D0',borderRadius:'var(--r12)',padding:'10px 16px',marginBottom:'14px',display:'flex',alignItems:'center',gap:'12px',boxShadow:'var(--s1)'}}>
+                  <span style={{fontSize:'1.3rem'}}>✅</span>
+                  <div style={{flex:1}}>
+                    <div style={{fontWeight:700,color:'#065F46',fontSize:'0.82rem'}}>Screening complete — {allScored.length} resume{allScored.length!==1?'s':''} analysed</div>
+                    <div style={{fontSize:'0.67rem',color:'#047857',fontFamily:'var(--f-mono)',marginTop:'1px'}}>{allScored.length} results below — drag filter slider left to show more</div>
+                  </div>
+                  <div style={{background:'#059669',color:'#fff',borderRadius:'99px',padding:'4px 12px',fontSize:'0.68rem',fontWeight:700,fontFamily:'var(--f-mono)',whiteSpace:'nowrap'}}>{allScored.length} scored</div>
+                </div>
+              )}
+
+              {/* STATS */}
+              {allScored.length>0&&(
+                <div className="stats4" style={{marginBottom:14}}>
+                  <div className="scard"><div className="scard-bar" style={{background:'linear-gradient(90deg,var(--violet),var(--sky))'}}/><div className="scard-ico">🌟</div><div className="snum" style={{color:'var(--violet)'}}>{allScored.filter(r=>r.score>=90).length}</div><div className="slbl">Exact 90%+</div></div>
+                  <div className="scard"><div className="scard-bar" style={{background:'linear-gradient(90deg,var(--sky),var(--teal))'}}/><div className="scard-ico">✅</div><div className="snum" style={{color:'var(--sky)'}}>{allScored.filter(r=>r.score>=80&&r.score<90).length}</div><div className="slbl">Strong 80–89%</div></div>
+                  <div className="scard"><div className="scard-bar" style={{background:'linear-gradient(90deg,var(--teal),var(--emerald))'}}/><div className="scard-ico">💚</div><div className="snum" style={{color:'var(--teal)'}}>{allScored.filter(r=>r.score>=65&&r.score<80).length}</div><div className="slbl">Good 65–79%</div></div>
+                  <div className="scard"><div className="scard-bar" style={{background:'linear-gradient(90deg,var(--amber),var(--orange))'}}/><div className="scard-ico">📊</div><div className="snum" style={{color:'var(--amber)'}}>{avg||'—'}{avg?'%':''}</div><div className="slbl">Avg Score</div></div>
+                </div>
+              )}
+
+              {/* CHARTS */}
+              {allScored.length>0&&(
+                <div className="charts3" style={{marginBottom:14}}>
+                  <div className="ccrd">
+                    <div className="ctitle">Score Distribution<span style={{fontSize:'0.57rem',color:'var(--text4)',fontWeight:400}}>{allScored.length} screened</span></div>
+                    <div className="cwrap"><DonutChart data={tierCounts} total={allScored.length}/></div>
+                    <div className="clegend">
+                      {[{c:'#7C3AED',l:'Exact'},{c:'#0EA5E9',l:'Strong'},{c:'#0D9488',l:'Good'},{c:'#D97706',l:'Fair'},{c:'#E11D48',l:'Weak'}].map(({c,l})=>(
+                        <div key={l} className="clitem"><div className="cldot" style={{background:c}}/>{l}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="ccrd">
+                    <div className="ctitle">Score Comparison<span style={{fontSize:'0.57rem',color:'var(--text4)',fontWeight:400}}>top {Math.min(results.length,8)}</span></div>
+                    <div className="cwrap"><BarChart results={results} minScore={minScore}/></div>
+                  </div>
+                  <div className="ccrd">
+                    <div className="ctitle">Top Candidate{topC&&<span style={{color:'var(--text4)',fontWeight:400}}> — {topC.candidate_name.split(' ')[0]}</span>}</div>
+                    <div className="cwrap">
+                      {topC?<RadarChart result={topC}/>:<div style={{color:'var(--text4)',fontSize:'0.67rem',textAlign:'center'}}>Run screening to view</div>}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* RANKED LIST */}
+              {allScored.length>0&&(
+                <div className="sec-hdr" style={{marginBottom:10}}>
+                  <div className="sec-title sec-e">Ranked Candidates <span style={{color:'var(--text4)',fontWeight:400,fontSize:'0.7rem',fontFamily:'var(--f-mono)'}}>showing {results.length} at {minScore}%+ filter</span></div>
+                  <div className="erow">
+                    <button className="ebtn ebtn-csv" onClick={exportCSV}>↓ CSV</button>
+                    <button className="ebtn ebtn-pdf" onClick={()=>{setGpdf(true);genPDF(results,jd,prov.name,model,minScore);setTimeout(()=>setGpdf(false),1200);}} disabled={gpdf}>
+                      {gpdf?'⟳ ...':'📄 PDF Report'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ALWAYS SHOW ALL RESULTS — sorted by score, filter dims non-qualifying */}
+              {allScored.length>0&&(
+                <>
+                  <div className="sec-hdr" style={{marginBottom:8}}>
+                    <div className="sec-title sec-e">
+                      All Candidates — {allScored.length} screened
+                      {minScore>0&&<span style={{fontSize:'0.62rem',color:'var(--text4)',fontFamily:'var(--f-mono)',fontWeight:400,marginLeft:6}}>✓ {results.length} above {minScore}% filter</span>}
+                    </div>
+                    {results.length>0&&(
+                      <div className="erow">
+                        <button className="ebtn ebtn-csv" onClick={exportCSV}>↓ CSV</button>
+                        <button className="ebtn ebtn-pdf" onClick={()=>{setGpdf(true);genPDF(results,jd,prov.name,model,minScore);setTimeout(()=>setGpdf(false),1200);}} disabled={gpdf}>
+                          {gpdf?'⟳ ...':'📄 PDF Report'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {minScore>0&&results.length===0&&(
+                    <div style={{background:'#FEF3C7',border:'1px solid #FDE68A',borderRadius:'var(--r8)',padding:'8px 12px',marginBottom:'10px',fontSize:'0.67rem',color:'#92400E',fontFamily:'var(--f-mono)'}}>
+                      ⚠ Filter ({minScore}%) is above highest score ({Math.max(...allScored.map(r=>r.score))}%). Showing all anyway — drag slider left to qualify them.
+                    </div>
+                  )}
+                  <div className="rl" style={{marginBottom:6}}>
+                    {[...allScored].sort((a,b)=>b.score-a.score).map((r,i)=>(
+                      <div key={r.id} style={{opacity:r.score>=minScore?1:0.45,transition:'opacity 0.2s',filter:r.score>=minScore?'none':'grayscale(0.5)'}}>
+                        <RankCard result={r} rank={i} expanded={!!expanded[r.id]} onToggle={()=>setExpanded(e=>({...e,[r.id]:!e[r.id]}))} minScore={minScore}/>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {allScored.length===0&&!running&&(
+                <div className="empty-crd">
+                  <div className="em-ico">🧠</div>
+                  <div className="em-t">Ready to Find Your Best Candidates</div>
+                  <div className="em-s">
+                    Set your AI provider · paste a job description<br/>
+                    Upload resumes · set your score threshold with the scale<br/>
+                    Results ranked #1 → #N with tier coloring<br/><br/>
+                    <span style={{fontFamily:'var(--f-mono)',fontSize:'0.61rem',lineHeight:2.2,color:'var(--text4)'}}>
+                      🌟 Exact (90%+) · ✅ Strong (80–89%) · 💚 Good (65–79%)<br/>
+                      🟡 Fair (50–64%) · 🔴 Weak (&lt;50%) · 📊 3 Live Charts<br/>
+                      🎚 0–100% Filter Scale · 🤖 ARIA Chatbot · 📄 PDF Report
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {running&&allScored.length===0&&(
+                <div className="empty-crd">
+                  <div style={{marginBottom:'8px'}}><span className="spin" style={{width:'16px',height:'16px'}}/></div>
+                  <div className="em-t" style={{fontSize:'0.9rem'}}>Screening in progress...</div>
+                  <div className="em-s" style={{fontFamily:'var(--f-mono)',fontSize:'0.62rem'}}>
+                    File {Math.ceil(progress/100*files.length)||1} of {files.length} · {prov.name}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ARIA CHATBOT */}
+      <ARIAChatbot provider={provider} apiKey={curKey} model={model} results={results} allScored={allScored} jd={jd} minScore={minScore}/>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
